@@ -3,8 +3,9 @@ package com.example.studentbudget.ui.expenses
 import com.example.studentbudget.data.Expense
 import com.example.studentbudget.data.ExpenseCategory
 import com.example.studentbudget.data.settings.ExpenseSort
+import java.time.YearMonth
 
-/** Derive both the category summary and filtered list from the same Room-backed data. */
+/** Derive category totals and the visible journal rows from the same Room data. */
 internal fun categoryTotals(expenses: List<Expense>): Map<ExpenseCategory, Long> =
     expenses.groupBy { it.category }.mapValues { (_, entries) ->
         entries.sumOf { it.amount.toLong() }
@@ -13,12 +14,23 @@ internal fun categoryTotals(expenses: List<Expense>): Map<ExpenseCategory, Long>
 internal fun visibleExpenses(
     expenses: List<Expense>,
     category: ExpenseCategory?,
-    sort: ExpenseSort
+    sort: ExpenseSort,
+    query: String = "",
+    month: YearMonth? = null
 ): List<Expense> {
-    val filtered = if (category == null) expenses else expenses.filter { it.category == category }
+    val cleanQuery = query.trim()
+    val filtered = expenses.filter { expense ->
+        (category == null || expense.category == category) &&
+            (month == null || YearMonth.from(expense.purchaseDate) == month) &&
+            (cleanQuery.isEmpty() || expense.title.contains(cleanQuery, ignoreCase = true))
+    }
+
     return when (sort) {
-        ExpenseSort.NEWEST_FIRST -> filtered.sortedByDescending { it.id }
-        ExpenseSort.HIGHEST_AMOUNT_FIRST ->
-            filtered.sortedWith(compareByDescending<Expense> { it.amount }.thenByDescending { it.id })
+        ExpenseSort.NEWEST_FIRST -> filtered.sortedWith(
+            compareByDescending<Expense> { it.purchaseDate }.thenByDescending { it.id }
+        )
+        ExpenseSort.HIGHEST_AMOUNT_FIRST -> filtered.sortedWith(
+            compareByDescending<Expense> { it.amount }.thenByDescending { it.id }
+        )
     }
 }
