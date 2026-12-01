@@ -14,6 +14,8 @@ import com.example.studentbudget.ui.statistics.calendarMonths
 import com.example.studentbudget.ui.statistics.statisticsFor
 import java.time.YearMonth
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +41,9 @@ class BudgetViewModel(
         initialValue = 0L
     )
 
+    private val pendingDeletedExpense = MutableStateFlow<Expense?>(null)
+    val deletedExpense = pendingDeletedExpense.asStateFlow()
+
     val settings = settingsRepository.settings.stateIn(
         viewModelScope, SharingStarted.Eagerly, BudgetSettings()
     )
@@ -58,10 +63,30 @@ class BudgetViewModel(
 
     suspend fun setExpenseSort(sort: ExpenseSort) = settingsRepository.setExpenseSort(sort)
 
-    suspend fun deleteExpense(id: Int): Boolean = try {
-        repository.deleteExpense(id)
-    } catch (_: SQLiteException) {
-        false
+    suspend fun deleteExpense(id: Int): Boolean {
+        return try {
+            val original = repository.findById(id) ?: return false
+            if (!repository.deleteExpense(id)) return false
+            pendingDeletedExpense.value = original
+            true
+        } catch (_: SQLiteException) {
+            false
+        }
+    }
+
+    suspend fun undoDelete(): Boolean {
+        val original = pendingDeletedExpense.value ?: return false
+        return try {
+            val restored = repository.restoreExpense(original)
+            if (restored) pendingDeletedExpense.value = null
+            restored
+        } catch (_: SQLiteException) {
+            false
+        }
+    }
+
+    fun dismissUndo() {
+        pendingDeletedExpense.value = null
     }
 
     suspend fun updateExpense(expense: Expense): String? {
