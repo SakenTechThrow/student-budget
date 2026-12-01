@@ -14,6 +14,7 @@
     <string name="repeat_expense">Repeat expense</string>
     <string name="back">Back</string>
     <string name="expense_not_found">Expense not found</string>
+    <string name="delete_expense_confirmation">Delete %1$s? You can undo this from the expense list.</string>
     <string name="invalid_expense_amount">Enter a positive whole amount in tenge</string>
     <string name="expenses_tab">Expenses</string>
     <string name="statistics_tab">Statistics</string>
