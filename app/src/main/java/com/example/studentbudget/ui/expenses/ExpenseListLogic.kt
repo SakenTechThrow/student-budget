@@ -3,6 +3,7 @@ package com.example.studentbudget.ui.expenses
 import com.example.studentbudget.data.Expense
 import com.example.studentbudget.data.ExpenseCategory
 import com.example.studentbudget.data.settings.ExpenseSort
+import java.time.LocalDate
 import java.time.YearMonth
 
 /** Derive category totals and the visible journal rows from the same Room data. */
@@ -45,3 +46,7 @@ internal fun visibleExpenses(
         )
     }
 }
+
+/** Prepare a new row from an existing expense without reusing its database ID. */
+internal fun copyExpenseDraft(expense: Expense, today: LocalDate = LocalDate.now()): Expense =
+    expense.copy(id = 0, purchaseDate = today)

@@ -65,6 +65,15 @@ class ExpenseListLogicTest {
         assertEquals(0L, visibleExpenseTotal(emptyList()))
     }
 
+    @Test fun copiedExpenseUsesNewIdAndToday() {
+        val copied = copyExpenseDraft(sample[1], LocalDate.of(2026, 12, 2))
+        assertEquals(0, copied.id)
+        assertEquals("Lunch", copied.title)
+        assertEquals(1500, copied.amount)
+        assertEquals(ExpenseCategory.FOOD, copied.category)
+        assertEquals(LocalDate.of(2026, 12, 2), copied.purchaseDate)
+    }
+
     @Test fun emptySearchResultDoesNotChangeSourceList() {
         assertTrue(visibleExpenses(sample, null, ExpenseSort.NEWEST_FIRST, "missing").isEmpty())
         assertEquals(4, sample.size)
