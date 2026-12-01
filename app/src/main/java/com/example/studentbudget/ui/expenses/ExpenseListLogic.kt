@@ -11,6 +11,9 @@ internal fun categoryTotals(expenses: List<Expense>): Map<ExpenseCategory, Long>
         entries.sumOf { it.amount.toLong() }
     }
 
+internal fun visibleExpenseTotal(expenses: List<Expense>): Long =
+    expenses.sumOf { it.amount.toLong() }
+
 internal fun visibleExpenses(
     expenses: List<Expense>,
     category: ExpenseCategory?,

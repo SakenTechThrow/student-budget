@@ -49,6 +49,13 @@ class ExpenseListLogicTest {
         assertEquals(listOf(2), result.map { it.id })
     }
 
+    @Test fun visibleTotalUsesOnlyFilteredRows() {
+        val food = visibleExpenses(sample, ExpenseCategory.FOOD, ExpenseSort.NEWEST_FIRST)
+        assertEquals(3000L, visibleExpenseTotal(food))
+        assertEquals(3720L, visibleExpenseTotal(sample))
+        assertEquals(0L, visibleExpenseTotal(emptyList()))
+    }
+
     @Test fun emptySearchResultDoesNotChangeSourceList() {
         assertTrue(visibleExpenses(sample, null, ExpenseSort.NEWEST_FIRST, "missing").isEmpty())
         assertEquals(4, sample.size)
