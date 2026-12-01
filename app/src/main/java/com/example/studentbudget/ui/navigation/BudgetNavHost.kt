@@ -34,6 +34,7 @@ import com.example.studentbudget.ui.profile.MonthlyBudget
 import com.example.studentbudget.ui.profile.ProfileScreen
 import com.example.studentbudget.ui.statistics.StatisticsScreen
 import com.example.studentbudget.viewmodel.BudgetViewModel
+import java.time.YearMonth
 
 @Composable
 internal fun BudgetNavHost(
@@ -67,8 +68,14 @@ internal fun BudgetNavHost(
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
                 var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+                var searchQuery by rememberSaveable { mutableStateOf("") }
+                var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
                 val selectedCategory = ExpenseCategory.entries.firstOrNull { it.displayName == categoryName }
-                val visible = visibleExpenses(expenses, selectedCategory, settings.expenseSort)
+                val selectedMonth = monthKey?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+                val availableMonths = expenses.map { YearMonth.from(it.purchaseDate) }.distinct().sortedDescending()
+                val visible = visibleExpenses(
+                    expenses, selectedCategory, settings.expenseSort, searchQuery, selectedMonth
+                )
                 val summary = categoryTotals(expenses).mapKeys { it.key.displayName }
                 val scope = rememberCoroutineScope()
                 ExpenseListScreen(
@@ -87,6 +94,12 @@ internal fun BudgetNavHost(
                     categorySummary = summary,
                     selectedCategory = categoryName,
                     onCategorySelected = { categoryName = it },
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    selectedMonth = selectedMonth,
+                    availableMonths = availableMonths,
+                    onMonthSelected = { monthKey = it?.toString() },
+                    isDatabaseEmpty = expenses.isEmpty(),
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
                     monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) }
