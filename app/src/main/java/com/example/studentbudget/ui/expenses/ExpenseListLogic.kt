@@ -11,6 +11,14 @@ internal fun categoryTotals(expenses: List<Expense>): Map<ExpenseCategory, Long>
         entries.sumOf { it.amount.toLong() }
     }
 
+internal fun hasActiveJournalFilters(
+    query: String,
+    category: ExpenseCategory?,
+    month: YearMonth?,
+    sort: ExpenseSort
+): Boolean = query.isNotBlank() || category != null || month != null ||
+    sort != ExpenseSort.NEWEST_FIRST
+
 internal fun visibleExpenseTotal(expenses: List<Expense>): Long =
     expenses.sumOf { it.amount.toLong() }
 
