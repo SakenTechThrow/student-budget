@@ -18,12 +18,17 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.studentbudget.data.settings.ExpenseSort
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -53,10 +58,32 @@ fun ExpenseListScreen(
     isDatabaseEmpty: Boolean = expenses.isEmpty(),
     filtersActive: Boolean = false,
     onResetFilters: () -> Unit = {},
+    deletedExpenseId: Int? = null,
+    deletedExpenseTitle: String? = null,
+    onUndoDelete: () -> Unit = {},
+    onDismissUndo: () -> Unit = {},
     monthlyBudget: (@Composable () -> Unit)? = null
 ) {
     val listState = rememberLazyListState()
-    Scaffold { insets ->
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deletedMessage = stringResource(
+        R.string.expense_deleted,
+        deletedExpenseTitle.orEmpty()
+    )
+    val undoLabel = stringResource(R.string.undo)
+    LaunchedEffect(deletedExpenseId) {
+        if (deletedExpenseId != null && deletedExpenseTitle != null) {
+            val result = snackbarHostState.showSnackbar(
+                message = deletedMessage,
+                actionLabel = undoLabel,
+                withDismissAction = true,
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) onUndoDelete()
+            else onDismissUndo()
+        }
+    }
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { insets ->
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(insets),
