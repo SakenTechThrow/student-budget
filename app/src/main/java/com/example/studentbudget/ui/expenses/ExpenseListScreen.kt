@@ -50,6 +50,8 @@ fun ExpenseListScreen(
     availableMonths: List<YearMonth> = emptyList(),
     onMonthSelected: (YearMonth?) -> Unit = {},
     isDatabaseEmpty: Boolean = expenses.isEmpty(),
+    filtersActive: Boolean = false,
+    onResetFilters: () -> Unit = {},
     monthlyBudget: (@Composable () -> Unit)? = null
 ) {
     Scaffold { insets ->
@@ -116,6 +118,14 @@ fun ExpenseListScreen(
                             )
                         }
                     }
+                }
+            }
+            item {
+                androidx.compose.material3.TextButton(
+                    onClick = onResetFilters,
+                    enabled = filtersActive
+                ) {
+                    Text(stringResource(R.string.clear_filters))
                 }
             }
             item {

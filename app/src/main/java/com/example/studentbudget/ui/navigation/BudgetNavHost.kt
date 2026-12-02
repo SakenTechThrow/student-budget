@@ -24,6 +24,7 @@ import com.example.studentbudget.ui.addexpense.ExpenseEditorScreen
 import com.example.studentbudget.ui.expenses.categoryTotals
 import com.example.studentbudget.ui.expenses.visibleExpenses
 import com.example.studentbudget.ui.expenses.visibleExpenseTotal
+import com.example.studentbudget.ui.expenses.hasActiveJournalFilters
 import kotlinx.coroutines.launch
 import com.example.studentbudget.ui.details.ExpenseDetailsScreen
 import com.example.studentbudget.ui.exchange.ExchangeRatesRoute
@@ -101,6 +102,15 @@ internal fun BudgetNavHost(
                     availableMonths = availableMonths,
                     onMonthSelected = { monthKey = it?.toString() },
                     isDatabaseEmpty = expenses.isEmpty(),
+                    filtersActive = hasActiveJournalFilters(
+                        searchQuery, selectedCategory, selectedMonth, settings.expenseSort
+                    ),
+                    onResetFilters = {
+                        searchQuery = ""
+                        categoryName = null
+                        monthKey = null
+                        scope.launch { viewModel.setExpenseSort(ExpenseSort.NEWEST_FIRST) }
+                    },
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
                     monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) }
