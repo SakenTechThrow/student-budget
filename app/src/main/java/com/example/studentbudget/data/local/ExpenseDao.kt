@@ -2,6 +2,7 @@ package com.example.studentbudget.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,9 @@ interface ExpenseDao {
 
     @Insert
     suspend fun insert(expense: ExpenseEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun restore(expense: ExpenseEntity): Long
 
     @Update
     suspend fun update(expense: ExpenseEntity): Int
