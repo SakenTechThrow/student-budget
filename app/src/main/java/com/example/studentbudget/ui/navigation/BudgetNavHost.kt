@@ -65,17 +65,16 @@ internal fun BudgetNavHost(
             modifier = Modifier.padding(insets).consumeWindowInsets(insets)) {
             composable(BudgetRoutes.EXPENSES) {
                 val expenses by viewModel.expenses.collectAsStateWithLifecycle()
-                val total by viewModel.totalAmount.collectAsStateWithLifecycle()
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
                 val deletedExpense by viewModel.deletedExpense.collectAsStateWithLifecycle()
                 var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
                 var searchQuery by rememberSaveable { mutableStateOf("") }
                 var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
-                val selectedCategory = ExpenseCategory.entries.firstOrNull { it.displayName == categoryName }
-                val selectedMonth = monthKey?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+                val category = ExpenseCategory.entries.firstOrNull { it.displayName == categoryName }
+                val month = monthKey?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
                 val months = expenses.map { YearMonth.from(it.purchaseDate) }.distinct().sortedDescending()
-                val visible = visibleExpenses(expenses, selectedCategory, settings.expenseSort, searchQuery, selectedMonth)
+                val visible = visibleExpenses(expenses, category, settings.expenseSort, searchQuery, month)
                 val summary = categoryTotals(expenses).mapKeys { it.key.displayName }
                 val scope = rememberCoroutineScope()
                 val exportAction = rememberExpenseExportAction(expenseExportViewModel)
@@ -84,14 +83,18 @@ internal fun BudgetNavHost(
                     expenses = visible.map { ExpenseListItem(it.id, it.title, it.amount, it.category.displayName) },
                     onAddExpense = { navController.navigate(BudgetRoutes.ADD_EXPENSE) { launchSingleTop = true } },
                     onExpenseClick = { id -> navController.navigate(BudgetRoutes.expenseDetails(id)) { launchSingleTop = true } },
-                    total = total, categorySummary = summary,
-                    selectedCategory = categoryName, onCategorySelected = { categoryName = it },
+                    total = visible.sumOf { it.amount.toLong() },
+                    categorySummary = summary,
+                    selectedCategory = categoryName,
+                    onCategorySelected = { categoryName = it },
                     sort = settings.expenseSort,
                     onSortChange = { sort -> scope.launch { viewModel.setExpenseSort(sort) } },
                     monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) },
                     csvActions = { Column { exportAction(); importAction() } },
-                    query = searchQuery, onQueryChange = { searchQuery = it },
-                    selectedMonth = selectedMonth, availableMonths = months,
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    selectedMonth = month,
+                    availableMonths = months,
                     onMonthSelected = { monthKey = it?.toString() },
                     isDatabaseEmpty = expenses.isEmpty(),
                     deletedExpenseTitle = deletedExpense?.title,
@@ -112,17 +115,17 @@ internal fun BudgetNavHost(
             composable(BudgetRoutes.ADD_EXPENSE) {
                 val categories = ExpenseCategory.entries.associateBy(ExpenseCategory::displayName)
                 ExpenseEditorScreen(null, categories.keys.toList(), { title, amount, categoryName, date ->
-                    val category = categories[categoryName]
-                    if (category == null) "Choose a category"
-                    else viewModel.addExpense(title, amount.toString(), category, date)
+                    val selected = categories[categoryName]
+                    if (selected == null) "Choose a category"
+                    else viewModel.addExpense(title, amount.toString(), selected, date)
                 }) { navController.popBackStack(BudgetRoutes.EXPENSES, false) }
             }
             composable(BudgetRoutes.EXPENSE_DETAILS,
                 arguments = listOf(navArgument(BudgetRoutes.EXPENSE_ID) { type = NavType.IntType })) { entry ->
                 val id = entry.arguments?.getInt(BudgetRoutes.EXPENSE_ID)
-                val expenses by viewModel.expenses.collectAsStateWithLifecycle()
+                val rows by viewModel.expenses.collectAsStateWithLifecycle()
                 ExpenseDetailsScreen(
-                    expense = expenses.firstOrNull { it.id == id },
+                    expense = rows.firstOrNull { it.id == id },
                     onBack = { navController.popBackStack(BudgetRoutes.EXPENSES, false) },
                     onEdit = { if (id != null) navController.navigate(BudgetRoutes.editExpense(id)) },
                     onCopy = { if (id != null) navController.navigate(BudgetRoutes.copyExpense(id)) },
@@ -132,32 +135,29 @@ internal fun BudgetNavHost(
             composable(BudgetRoutes.EDIT_EXPENSE,
                 arguments = listOf(navArgument(BudgetRoutes.EXPENSE_ID) { type = NavType.IntType })) { entry ->
                 val id = entry.arguments?.getInt(BudgetRoutes.EXPENSE_ID)
-                val expenses by viewModel.expenses.collectAsStateWithLifecycle()
-                val expense = expenses.firstOrNull { it.id == id }
-                if (expense == null) androidx.compose.material3.Text("Expense not found")
-                else {
+                val rows by viewModel.expenses.collectAsStateWithLifecycle()
+                val expense = rows.firstOrNull { it.id == id }
+                if (expense == null) androidx.compose.material3.Text("Expense not found") else {
                     val categories = ExpenseCategory.entries.associateBy(ExpenseCategory::displayName)
                     ExpenseEditorScreen(expense, categories.keys.toList(), { title, amount, categoryName, date ->
-                        val category = categories[categoryName]
-                        if (category == null) "Choose a category"
-                        else viewModel.updateExpense(expense.copy(title = title, amount = amount,
-                            category = category, purchaseDate = date))
+                        val selected = categories[categoryName]
+                        if (selected == null) "Choose a category" else viewModel.updateExpense(
+                            expense.copy(title = title, amount = amount, category = selected, purchaseDate = date))
                     }) { navController.popBackStack() }
                 }
             }
             composable(BudgetRoutes.COPY_EXPENSE,
                 arguments = listOf(navArgument(BudgetRoutes.EXPENSE_ID) { type = NavType.IntType })) { entry ->
                 val id = entry.arguments?.getInt(BudgetRoutes.EXPENSE_ID)
-                val expenses by viewModel.expenses.collectAsStateWithLifecycle()
-                val original = expenses.firstOrNull { it.id == id }
-                if (original == null) androidx.compose.material3.Text("Expense not found")
-                else {
+                val rows by viewModel.expenses.collectAsStateWithLifecycle()
+                val original = rows.firstOrNull { it.id == id }
+                if (original == null) androidx.compose.material3.Text("Expense not found") else {
                     val categories = ExpenseCategory.entries.associateBy(ExpenseCategory::displayName)
                     ExpenseEditorScreen(original.copy(id = 0, purchaseDate = LocalDate.now()),
                         categories.keys.toList(), { title, amount, categoryName, date ->
-                            val category = categories[categoryName]
-                            if (category == null) "Choose a category"
-                            else viewModel.addExpense(title, amount.toString(), category, date)
+                            val selected = categories[categoryName]
+                            if (selected == null) "Choose a category"
+                            else viewModel.addExpense(title, amount.toString(), selected, date)
                         }) { navController.popBackStack() }
                 }
             }

@@ -7,26 +7,21 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 internal fun categoryTotals(expenses: List<Expense>): Map<ExpenseCategory, Long> =
-    expenses.groupBy { it.category }.mapValues { (_, entries) -> entries.sumOf { it.amount.toLong() } }
+    expenses.groupBy { it.category }.mapValues { (_, rows) -> rows.sumOf { it.amount.toLong() } }
 
 internal fun visibleExpenses(
-    expenses: List<Expense>,
-    category: ExpenseCategory?,
-    sort: ExpenseSort,
-    query: String = "",
-    month: YearMonth? = null
+    expenses: List<Expense>, category: ExpenseCategory?, sort: ExpenseSort,
+    query: String = "", month: YearMonth? = null
 ): List<Expense> {
     val cleanQuery = query.trim()
-    val filtered = expenses.filter { expense ->
-        (category == null || expense.category == category) &&
-            (month == null || YearMonth.from(expense.purchaseDate) == month) &&
-            (cleanQuery.isEmpty() || expense.title.contains(cleanQuery, ignoreCase = true))
+    val filtered = expenses.filter { row ->
+        (category == null || row.category == category) &&
+            (month == null || YearMonth.from(row.purchaseDate) == month) &&
+            (cleanQuery.isEmpty() || row.title.contains(cleanQuery, ignoreCase = true))
     }
     return when (sort) {
-        ExpenseSort.NEWEST_FIRST -> filtered.sortedWith(
-            compareByDescending<Expense> { it.purchaseDate }.thenByDescending { it.id })
-        ExpenseSort.HIGHEST_AMOUNT_FIRST -> filtered.sortedWith(
-            compareByDescending<Expense> { it.amount }.thenByDescending { it.id })
+        ExpenseSort.NEWEST_FIRST -> filtered.sortedWith(compareByDescending<Expense> { it.purchaseDate }.thenByDescending { it.id })
+        ExpenseSort.HIGHEST_AMOUNT_FIRST -> filtered.sortedWith(compareByDescending<Expense> { it.amount }.thenByDescending { it.id })
     }
 }
 
