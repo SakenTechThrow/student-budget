@@ -20,6 +20,25 @@ internal sealed interface CsvImportRow {
     data class Invalid(override val line: Int, val error: CsvRowError) : CsvImportRow
 }
 
+internal data class ExpenseImportPreview(
+    val rows: List<CsvImportRow>,
+    val duplicateLines: Set<Int>
+) {
+    val invalidCount = rows.count { it is CsvImportRow.Invalid }
+    val readyCount = rows.size - invalidCount - duplicateLines.size
+    val validExpenses = rows.filterIsInstance<CsvImportRow.Valid>().map { it.expense }
+}
+
+internal fun previewExpenseImport(rows: List<CsvImportRow>, existing: List<Expense>): ExpenseImportPreview {
+    val seen = existing.mapTo(HashSet(), Expense::importIdentity)
+    val duplicates = rows.filterIsInstance<CsvImportRow.Valid>()
+        .filterNot { seen.add(it.expense.importIdentity()) }
+        .mapTo(HashSet()) { it.line }
+    return ExpenseImportPreview(rows, duplicates)
+}
+
+internal fun Expense.importIdentity() = copy(id = 0, title = title.trim())
+
 internal fun readExpenseCsv(input: Reader): List<CsvImportRow> {
     val text = buildString {
         val buffer = CharArray(8192)
