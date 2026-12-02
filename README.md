@@ -52,3 +52,30 @@ card reports a warning at 80%, a reached state at 100%, and the overage above
 The Exchange rates tab fetches USD and EUR quotes in KZT from Frankfurter v2.
 It shows available rates and dates, supports retry, and converts positive
 amounts using the loaded quote.
+
+
+### Week 14 — Expense Journal (Role B)
+
+The Expenses screen lets the user search by part of an expense title without case sensitivity. The query is trimmed and can be combined with a purchase month and category filter. Sorting is applied after filtering. The **Clear filters** action resets the query, month, category and sort order.
+
+The list displays the count and subtotal for visible rows. The monthly budget card continues to use the total for the current calendar month, not the filtered subtotal. An empty database and a search with no matches have different messages. The list position and selected filters remain available when the user opens an expense and returns.
+
+From expense details, **Repeat expense** opens a pre-filled form using the original title, category and amount, with today's date. A new Room row is created only after the user presses **Save**.
+
+Deleting an expense first requires confirmation. After deletion, the list shows an **Undo** snackbar. Restoring puts the original expense back with its original ID and purchase details. The same deletion can only be undone once.
+
+#### Role B manual verification
+
+1. Add a Food expense named Lunch for 1 500 ₸ and a Transport expense named Bus for 120 ₸, using different purchase months.
+2. Search for lun and combine it with the Food category and the correct month. Confirm that only Lunch remains and that the visible subtotal is 1 500 ₸.
+3. Press **Clear filters** and confirm that all records and the default sort return.
+4. Open Lunch, press **Repeat expense**, and check that the form contains the same title, category and amount with today's date. Back out without saving; the list must still contain one Lunch row.
+5. Repeat Lunch and save. Confirm that Room now contains two separate rows.
+6. Delete one Lunch row, press **Undo**, and confirm that the original row is restored once. Wait for the snackbar to disappear and confirm that a second undo is not available.
+7. Restart the application and confirm that the saved rows remain in Room.
+
+Run the project checks from Windows PowerShell:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+```
