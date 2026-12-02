@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -54,8 +55,10 @@ fun ExpenseListScreen(
     onResetFilters: () -> Unit = {},
     monthlyBudget: (@Composable () -> Unit)? = null
 ) {
+    val listState = rememberLazyListState()
     Scaffold { insets ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize().padding(insets),
             contentPadding = PaddingValues(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
