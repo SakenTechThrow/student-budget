@@ -33,7 +33,6 @@ internal fun ExpenseDetailsScreen(
     expense: Expense?,
     onBack: () -> Unit,
     onEdit: () -> Unit = {},
-    onCopy: () -> Unit = {},
     onDelete: suspend () -> Boolean = { false }
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -55,9 +54,6 @@ internal fun ExpenseDetailsScreen(
             Text("Purchased on: ${expense.purchaseDate}")
             OutlinedButton(onClick = onEdit, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
                 Text("Edit")
-            }
-            OutlinedButton(onClick = onCopy, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.repeat_expense))
             }
             Button(onClick = { showDeleteDialog = true }, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
                 Text("Delete expense")

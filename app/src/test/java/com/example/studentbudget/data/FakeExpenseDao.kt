@@ -18,6 +18,13 @@ internal class FakeExpenseDao : ExpenseDao {
         return id.toLong()
     }
 
+    override suspend fun restore(expense: ExpenseEntity): Long {
+        if (expenses.value.any { it.id == expense.id }) return -1L
+        expenses.value = expenses.value + expense
+        nextId = maxOf(nextId, expense.id + 1)
+        return expense.id.toLong()
+    }
+
     override suspend fun update(expense: ExpenseEntity): Int {
         val exists = expenses.value.any { it.id == expense.id }
         expenses.value = expenses.value.map { if (it.id == expense.id) expense else it }
