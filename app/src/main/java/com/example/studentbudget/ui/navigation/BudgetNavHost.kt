@@ -23,6 +23,7 @@ import com.example.studentbudget.data.settings.ExpenseSort
 import com.example.studentbudget.ui.addexpense.ExpenseEditorScreen
 import com.example.studentbudget.ui.expenses.categoryTotals
 import com.example.studentbudget.ui.expenses.visibleExpenses
+import com.example.studentbudget.ui.expenses.visibleExpenseTotal
 import kotlinx.coroutines.launch
 import com.example.studentbudget.ui.details.ExpenseDetailsScreen
 import com.example.studentbudget.ui.exchange.ExchangeRatesRoute
@@ -90,7 +91,7 @@ internal fun BudgetNavHost(
                             launchSingleTop = true
                         }
                     },
-                    total = total,
+                    total = visibleExpenseTotal(visible),
                     categorySummary = summary,
                     selectedCategory = categoryName,
                     onCategorySelected = { categoryName = it },
