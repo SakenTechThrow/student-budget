@@ -28,11 +28,6 @@ class ExpenseRepository(private val dao: ExpenseDao) {
         return expense.copy(id = id.toInt())
     }
 
-    suspend fun restoreExpense(expense: Expense): Boolean {
-        require(expense.id > 0) { "Expense ID must be positive" }
-        return dao.restore(expense.toEntity()) != -1L
-    }
-
     suspend fun updateExpense(expense: Expense): Boolean {
         require(expense.id > 0) { "Expense ID must be positive" }
         val validated = expense.copy(title = validate(expense.title, expense.amount))

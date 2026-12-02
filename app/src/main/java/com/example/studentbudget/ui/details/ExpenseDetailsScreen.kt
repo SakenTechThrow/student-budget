@@ -33,13 +33,13 @@ internal fun ExpenseDetailsScreen(
     expense: Expense?,
     onBack: () -> Unit,
     onEdit: () -> Unit = {},
+    onCopy: () -> Unit = {},
     onDelete: suspend () -> Boolean = { false }
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
     var deleteError by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-
     Column(
         modifier = Modifier.fillMaxSize().safeDrawingPadding()
             .verticalScroll(rememberScrollState()).padding(24.dp),
@@ -52,48 +52,33 @@ internal fun ExpenseDetailsScreen(
             Text(expense.category.displayName, style = MaterialTheme.typography.bodyLarge)
             Text(formatTenge(expense.amount.toLong()), style = MaterialTheme.typography.titleLarge)
             Text("Purchased on: ${expense.purchaseDate}")
-            OutlinedButton(onClick = onEdit, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
-                Text("Edit")
-            }
+            OutlinedButton(onClick = onEdit, enabled = !deleting, modifier = Modifier.fillMaxWidth()) { Text("Edit") }
+            OutlinedButton(onClick = onCopy, enabled = !deleting, modifier = Modifier.fillMaxWidth()) { Text("Repeat expense") }
             Button(onClick = { showDeleteDialog = true }, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
                 Text("Delete expense")
             }
-            if (deleteError) {
-                Text("Could not delete expense. Try again.", color = MaterialTheme.colorScheme.error)
-            }
+            if (deleteError) Text("Could not delete expense. Try again.", color = MaterialTheme.colorScheme.error)
         }
-        OutlinedButton(onClick = onBack, enabled = !deleting) {
-            Text(stringResource(R.string.back))
-        }
+        OutlinedButton(onClick = onBack, enabled = !deleting) { Text(stringResource(R.string.back)) }
     }
-
     if (showDeleteDialog && expense != null) {
         AlertDialog(
             onDismissRequest = { if (!deleting) showDeleteDialog = false },
             title = { Text("Delete expense?") },
-            text = { Text("This will permanently delete ${expense.title}.") },
+            text = { Text("This will delete ${expense.title}. You can undo it from the expense list.") },
             confirmButton = {
                 TextButton(enabled = !deleting, onClick = {
                     deleting = true
                     scope.launch {
                         try {
-                            if (onDelete()) {
-                                showDeleteDialog = false
-                                onBack()
-                            } else {
-                                deleteError = true
-                                showDeleteDialog = false
-                            }
-                        } finally {
-                            deleting = false
-                        }
+                            if (onDelete()) { showDeleteDialog = false; onBack() }
+                            else { deleteError = true; showDeleteDialog = false }
+                        } finally { deleting = false }
                     }
                 }) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(enabled = !deleting, onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
-                }
+                TextButton(enabled = !deleting, onClick = { showDeleteDialog = false }) { Text("Cancel") }
             }
         )
     }

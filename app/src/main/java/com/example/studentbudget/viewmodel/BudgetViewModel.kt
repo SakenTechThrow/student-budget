@@ -13,10 +13,8 @@ import com.example.studentbudget.ui.statistics.MonthlyStatistics
 import com.example.studentbudget.ui.statistics.calendarMonths
 import com.example.studentbudget.ui.statistics.statisticsFor
 import java.time.YearMonth
-import java.time.LocalDate
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -35,10 +33,11 @@ class BudgetViewModel(
 
     val totalAmount: StateFlow<Long> = expenses.map { entries ->
         entries.sumOf { it.amount.toLong() }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, 0L)
-
-    private val mutableDeletedExpense = MutableStateFlow<Expense?>(null)
-    val deletedExpense = mutableDeletedExpense.asStateFlow()
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = 0L
+    )
 
     val settings = settingsRepository.settings.stateIn(
         viewModelScope, SharingStarted.Eagerly, BudgetSettings()
@@ -60,27 +59,9 @@ class BudgetViewModel(
     suspend fun setExpenseSort(sort: ExpenseSort) = settingsRepository.setExpenseSort(sort)
 
     suspend fun deleteExpense(id: Int): Boolean = try {
-        val expense = repository.findById(id) ?: return false
-        if (!repository.deleteExpense(id)) return false
-        mutableDeletedExpense.value = expense
-        true
+        repository.deleteExpense(id)
     } catch (_: SQLiteException) {
         false
-    }
-
-    suspend fun undoDelete(): Boolean {
-        val expense = mutableDeletedExpense.value ?: return false
-        return try {
-            val restored = repository.restoreExpense(expense)
-            if (restored) mutableDeletedExpense.value = null
-            restored
-        } catch (_: SQLiteException) {
-            false
-        }
-    }
-
-    fun dismissUndo() {
-        mutableDeletedExpense.value = null
     }
 
     suspend fun updateExpense(expense: Expense): String? {
@@ -93,6 +74,7 @@ class BudgetViewModel(
         }
     }
 
+    /** Returns null on success, otherwise an error message for the form. */
     suspend fun addExpense(
         title: String,
         amountText: String,
