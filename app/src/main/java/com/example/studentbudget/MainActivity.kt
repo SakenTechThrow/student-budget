@@ -19,6 +19,7 @@ import com.example.studentbudget.data.local.BudgetDatabase
 import com.example.studentbudget.data.settings.SettingsRepository
 import com.example.studentbudget.ui.exchange.ExchangeRatesViewModel
 import com.example.studentbudget.ui.export.ExpenseExportViewModel
+import com.example.studentbudget.ui.importcsv.ExpenseImportViewModel
 import com.example.studentbudget.ui.navigation.BudgetNavHost
 import com.example.studentbudget.ui.theme.StudentBudgetTheme
 import com.example.studentbudget.viewmodel.BudgetViewModel
@@ -42,10 +43,14 @@ class MainActivity : ComponentActivity() {
                     savedState = createSavedStateHandle()
                 )
             }
+            initializer {
+                ExpenseImportViewModel(repository, applicationContext.contentResolver)
+            }
         }
         val provider = ViewModelProvider(this, factory)
         val viewModel = provider[BudgetViewModel::class.java]
         val expenseExportViewModel = provider[ExpenseExportViewModel::class.java]
+        val expenseImportViewModel = provider[ExpenseImportViewModel::class.java]
         val exchangeRatesViewModel by lazy {
             ViewModelProvider(this, ExchangeRatesViewModel.factory)[ExchangeRatesViewModel::class.java]
         }
@@ -59,7 +64,7 @@ class MainActivity : ComponentActivity() {
                         isAppearanceLightNavigationBars = lightBackground
                     }
                 }
-                BudgetNavHost(viewModel, expenseExportViewModel) { exchangeRatesViewModel }
+                BudgetNavHost(viewModel, expenseExportViewModel, expenseImportViewModel) { exchangeRatesViewModel }
             }
         }
     }

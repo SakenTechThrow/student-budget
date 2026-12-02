@@ -41,7 +41,7 @@ fun ExpenseListScreen(
     onCategorySelected: (String?) -> Unit = {},
     sort: ExpenseSort = ExpenseSort.NEWEST_FIRST,
     onSortChange: (ExpenseSort) -> Unit = {},
-    exportAction: (@Composable () -> Unit)? = null,
+    csvActions: (@Composable () -> Unit)? = null,
     monthlyBudget: (@Composable () -> Unit)? = null
 ) {
     Scaffold { insets ->
@@ -108,7 +108,7 @@ fun ExpenseListScreen(
                     Text(stringResource(R.string.add_expense))
                 }
             }
-            if (exportAction != null) item { exportAction() }
+            if (csvActions != null) item { csvActions() }
             if (expenses.isEmpty()) {
                 item {
                     Text(
