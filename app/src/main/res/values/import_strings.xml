@@ -1,0 +1,23 @@
+<resources>
+    <string name="expense_import_button">Import CSV</string>
+    <string name="expense_import_reading">Reading CSV…</string>
+    <string name="expense_import_saving">Importing expenses…</string>
+    <string name="expense_import_preview">Review CSV import</string>
+    <string name="expense_import_counts">Ready: %1$d · Invalid: %2$d · Duplicates: %3$d</string>
+    <string name="expense_import_include_duplicates">Import duplicates</string>
+    <string name="expense_import_confirm">Import (%1$d)</string>
+    <string name="expense_import_saved">Expenses imported: %1$d.</string>
+    <string name="expense_import_header_error">CSV must include the date, title, category, and amount_kzt columns.</string>
+    <string name="expense_import_malformed">Invalid CSV quoting in the record starting on line %1$d.</string>
+    <string name="expense_import_too_large">This CSV is too large. Try splitting it into smaller files.</string>
+    <string name="expense_import_read_failed">Could not read the CSV or load expenses. Use a UTF‑8 CSV and try again.</string>
+    <string name="expense_import_write_failed">Could not save the expenses. Try importing again.</string>
+    <string name="expense_import_row_error">Line %1$d: %2$s</string>
+    <string name="expense_import_row_columns">wrong number of columns</string>
+    <string name="expense_import_row_date">use a valid date in YYYY-MM-DD format</string>
+    <string name="expense_import_row_title">title is empty</string>
+    <string name="expense_import_row_category">unknown category</string>
+    <string name="expense_import_row_amount">amount must be a positive whole number in tenge</string>
+    <string name="expense_import_row">%1$s · %2$s · %3$s · %4$d ₸</string>
+    <string name="expense_import_duplicate_line">Line %1$d: duplicate</string>
+</resources>
