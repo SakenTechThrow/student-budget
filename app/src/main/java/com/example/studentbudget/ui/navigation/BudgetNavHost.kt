@@ -30,6 +30,8 @@ import com.example.studentbudget.ui.exchange.ExchangeRatesViewModel
 import com.example.studentbudget.ui.expenses.ExpenseListItem
 import com.example.studentbudget.ui.expenses.ExpenseListScreen
 import com.example.studentbudget.ui.expenses.MonthlyBudgetCard
+import com.example.studentbudget.ui.export.ExpenseExportViewModel
+import com.example.studentbudget.ui.export.rememberExpenseExportAction
 import com.example.studentbudget.ui.profile.MonthlyBudget
 import com.example.studentbudget.ui.profile.ProfileScreen
 import com.example.studentbudget.ui.statistics.StatisticsScreen
@@ -38,6 +40,7 @@ import com.example.studentbudget.viewmodel.BudgetViewModel
 @Composable
 internal fun BudgetNavHost(
     viewModel: BudgetViewModel,
+    expenseExportViewModel: ExpenseExportViewModel,
     exchangeRatesViewModel: () -> ExchangeRatesViewModel
 ) {
     val navController = rememberNavController()
@@ -89,7 +92,8 @@ internal fun BudgetNavHost(
                     onCategorySelected = { categoryName = it },
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
-                    monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) }
+                    monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) },
+                    exportAction = rememberExpenseExportAction(expenseExportViewModel)
                 )
             }
             composable(BudgetRoutes.STATISTICS) {
