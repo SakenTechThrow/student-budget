@@ -185,7 +185,8 @@ internal fun BudgetNavHost(
                             if (category == null) "Choose a category"
                             else viewModel.addExpense(title, amount.toString(), category, date)
                         },
-                        onBack = { navController.popBackStack(BudgetRoutes.EXPENSES, inclusive = false) }
+                        onBack = { navController.popBackStack(BudgetRoutes.EXPENSES, inclusive = false) },
+                        isCopy = true
                     )
                 }
             }

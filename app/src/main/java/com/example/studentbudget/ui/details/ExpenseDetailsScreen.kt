@@ -57,7 +57,7 @@ internal fun ExpenseDetailsScreen(
                 Text("Edit")
             }
             OutlinedButton(onClick = onCopy, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
-                Text("Repeat expense")
+                Text(stringResource(R.string.repeat_expense))
             }
             Button(onClick = { showDeleteDialog = true }, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
                 Text("Delete expense")
