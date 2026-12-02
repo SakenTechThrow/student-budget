@@ -52,3 +52,20 @@ card reports a warning at 80%, a reached state at 100%, and the overage above
 The Exchange rates tab fetches USD and EUR quotes in KZT from Frankfurter v2.
 It shows available rates and dates, supports retry, and converts positive
 amounts using the loaded quote.
+
+
+### Week 14 — Expense journal improvements
+
+The Expenses journal supports case-insensitive title search, a purchase-month filter,
+category filtering, and sorting. Search and filters can be combined, and the selected
+journal state is saved while navigating to an expense and back. The journal shows the
+visible result count and subtotal separately from the monthly budget card.
+
+From expense details, **Repeat expense** opens a prefilled form with today's date.
+The new row is saved only after the user confirms. Deleting an expense requires
+confirmation and offers a short **Undo** action on the journal; restoring preserves
+the original ID and purchase details and cannot be applied twice.
+
+Role 2 verification should cover combined filters, empty database versus empty search
+results, copy as a separate Room row, delete and one-time restore, and persistence
+after restarting the app.

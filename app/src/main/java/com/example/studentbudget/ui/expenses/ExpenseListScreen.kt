@@ -56,6 +56,7 @@ fun ExpenseListScreen(
     availableMonths: List<YearMonth> = emptyList(),
     onMonthSelected: (YearMonth?) -> Unit = {},
     isDatabaseEmpty: Boolean = expenses.isEmpty(),
+    deletedExpenseId: Int? = null,
     deletedExpenseTitle: String? = null,
     onUndoDelete: () -> Unit = {},
     onDismissUndo: () -> Unit = {}
@@ -63,8 +64,8 @@ fun ExpenseListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val undoMessage = stringResource(R.string.undo_delete_message)
     val undoLabel = stringResource(R.string.undo)
-    LaunchedEffect(deletedExpenseTitle) {
-        if (deletedExpenseTitle != null) {
+    LaunchedEffect(deletedExpenseId) {
+        if (deletedExpenseId != null && deletedExpenseTitle != null) {
             val result = snackbarHostState.showSnackbar(
                 message = undoMessage,
                 actionLabel = undoLabel

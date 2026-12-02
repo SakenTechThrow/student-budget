@@ -97,6 +97,7 @@ internal fun BudgetNavHost(
                     availableMonths = months,
                     onMonthSelected = { monthKey = it?.toString() },
                     isDatabaseEmpty = expenses.isEmpty(),
+                    deletedExpenseId = deletedExpense?.id,
                     deletedExpenseTitle = deletedExpense?.title,
                     onUndoDelete = { scope.launch { viewModel.undoDelete() } },
                     onDismissUndo = { viewModel.dismissUndo() }
