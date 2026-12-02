@@ -10,7 +10,9 @@ internal object BudgetRoutes {
     const val EXPENSE_ID = "expenseId"
     const val EXPENSE_DETAILS = "expenses/details/{$EXPENSE_ID}"
     const val EDIT_EXPENSE = "expenses/edit/{$EXPENSE_ID}"
+    const val COPY_EXPENSE = "expenses/copy/{$EXPENSE_ID}"
 
     fun expenseDetails(expenseId: Int): String = "expenses/details/$expenseId"
     fun editExpense(expenseId: Int): String = "expenses/edit/$expenseId"
+    fun copyExpense(expenseId: Int): String = "expenses/copy/$expenseId"
 }
