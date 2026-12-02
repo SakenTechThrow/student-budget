@@ -4,6 +4,8 @@ import com.example.studentbudget.data.Expense
 import java.time.LocalDate
 import java.time.YearMonth
 
+internal const val EXPENSE_CSV_HEADER = "date,title,category,amount_kzt"
+
 internal enum class ExportPeriod {
     ALL, THIS_MONTH, LAST_MONTH
 }
@@ -25,7 +27,7 @@ internal data class ExpenseExportRequest(val period: ExportPeriod, val date: Loc
 }
 
 internal fun writeExpenseCsv(expenses: List<Expense>, output: Appendable) {
-    output.append("date,title,category,amount_kzt\r\n")
+    output.append(EXPENSE_CSV_HEADER).append("\r\n")
     for (expense in expenses) {
         output.append(expense.purchaseDate.toString()).append(',')
         output.appendCsvText(expense.title)
