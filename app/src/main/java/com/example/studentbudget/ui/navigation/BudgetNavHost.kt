@@ -70,6 +70,7 @@ internal fun BudgetNavHost(
                 val total by viewModel.totalAmount.collectAsStateWithLifecycle()
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
+                val deletedExpense by viewModel.deletedExpense.collectAsStateWithLifecycle()
                 var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
                 var searchQuery by rememberSaveable { mutableStateOf("") }
                 var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -112,6 +113,10 @@ internal fun BudgetNavHost(
                         monthKey = null
                         scope.launch { viewModel.setExpenseSort(ExpenseSort.NEWEST_FIRST) }
                     },
+                    deletedExpenseId = deletedExpense?.id,
+                    deletedExpenseTitle = deletedExpense?.title,
+                    onUndoDelete = { scope.launch { viewModel.undoDelete() } },
+                    onDismissUndo = { viewModel.dismissUndo() },
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
                     monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) }
