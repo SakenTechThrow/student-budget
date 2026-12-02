@@ -23,3 +23,28 @@ internal data class ExpenseExportRequest(val period: ExportPeriod, val date: Loc
             .toList()
     }
 }
+
+internal fun writeExpenseCsv(expenses: List<Expense>, output: Appendable) {
+    output.append("date,title,category,amount_kzt\r\n")
+    for (expense in expenses) {
+        output.append(expense.purchaseDate.toString()).append(',')
+        output.appendCsvText(expense.title)
+        output.append(',')
+        output.appendCsvText(expense.category.displayName)
+        output.append(',').append(expense.amount.toString()).append("\r\n")
+    }
+}
+
+private fun Appendable.appendCsvText(value: String) {
+    append('"')
+    // Keep spreadsheet applications from evaluating user-entered titles as formulas.
+    val first = value.firstOrNull()
+    val firstNonWhitespace = value.firstOrNull { !it.isWhitespace() }
+    if (first == '\t' || first == '\r' || first == '\n' ||
+        firstNonWhitespace in listOf('=', '+', '-', '@', '＝', '＋', '－', '＠')
+    ) {
+        append('\'')
+    }
+    append(value.replace("\"", "\"\""))
+    append('"')
+}
