@@ -71,7 +71,7 @@ internal fun ExpenseDetailsScreen(
         AlertDialog(
             onDismissRequest = { if (!deleting) showDeleteDialog = false },
             title = { Text("Delete expense?") },
-            text = { Text(stringResource(R.string.delete_expense_confirmation, expense.title)) },
+            text = { Text("This will permanently delete ${expense.title}.") },
             confirmButton = {
                 TextButton(enabled = !deleting, onClick = {
                     deleting = true
