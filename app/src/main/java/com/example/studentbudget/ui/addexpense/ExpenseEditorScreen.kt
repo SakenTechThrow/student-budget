@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.studentbudget.R
 import com.example.studentbudget.data.Expense
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -38,7 +40,8 @@ internal fun ExpenseEditorScreen(
     expense: Expense?,
     categories: List<String>,
     onSave: suspend (String, Int, String, LocalDate) -> String?,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    isCopy: Boolean = false
 ) {
     var title by rememberSaveable(expense?.id) { mutableStateOf(expense?.title.orEmpty()) }
     var amount by rememberSaveable(expense?.id) { mutableStateOf(expense?.amount?.toString().orEmpty()) }
@@ -62,7 +65,7 @@ internal fun ExpenseEditorScreen(
             .verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(if (expense == null) "Add expense" else "Edit expense",
+        Text(when { isCopy -> stringResource(R.string.repeat_expense); expense == null -> stringResource(R.string.add_expense); else -> stringResource(R.string.edit_expense) },
             style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
             value = title,
