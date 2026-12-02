@@ -33,6 +33,7 @@ internal fun ExpenseDetailsScreen(
     expense: Expense?,
     onBack: () -> Unit,
     onEdit: () -> Unit = {},
+    onCopy: () -> Unit = {},
     onDelete: suspend () -> Boolean = { false }
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -55,6 +56,9 @@ internal fun ExpenseDetailsScreen(
             OutlinedButton(onClick = onEdit, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
                 Text("Edit")
             }
+            OutlinedButton(onClick = onCopy, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
+                Text("Repeat expense")
+            }
             Button(onClick = { showDeleteDialog = true }, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
                 Text("Delete expense")
             }
@@ -71,7 +75,7 @@ internal fun ExpenseDetailsScreen(
         AlertDialog(
             onDismissRequest = { if (!deleting) showDeleteDialog = false },
             title = { Text("Delete expense?") },
-            text = { Text("This will permanently delete ${expense.title}.") },
+            text = { Text(stringResource(R.string.delete_expense_confirmation, expense.title)) },
             confirmButton = {
                 TextButton(enabled = !deleting, onClick = {
                     deleting = true

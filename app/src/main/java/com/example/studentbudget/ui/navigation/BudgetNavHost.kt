@@ -25,6 +25,7 @@ import com.example.studentbudget.ui.expenses.categoryTotals
 import com.example.studentbudget.ui.expenses.visibleExpenses
 import com.example.studentbudget.ui.expenses.visibleExpenseTotal
 import com.example.studentbudget.ui.expenses.hasActiveJournalFilters
+import com.example.studentbudget.ui.expenses.copyExpenseDraft
 import kotlinx.coroutines.launch
 import com.example.studentbudget.ui.details.ExpenseDetailsScreen
 import com.example.studentbudget.ui.exchange.ExchangeRatesRoute
@@ -157,10 +158,36 @@ internal fun BudgetNavHost(
                     onEdit = {
                         if (expenseId != null) navController.navigate(BudgetRoutes.editExpense(expenseId))
                     },
+                    onCopy = {
+                        if (expenseId != null) navController.navigate(BudgetRoutes.copyExpense(expenseId))
+                    },
                     onDelete = {
                         if (expenseId != null) viewModel.deleteExpense(expenseId) else false
                     }
                 )
+            }
+            composable(
+                route = BudgetRoutes.COPY_EXPENSE,
+                arguments = listOf(navArgument(BudgetRoutes.EXPENSE_ID) { type = NavType.IntType })
+            ) { entry ->
+                val expenseId = entry.arguments?.getInt(BudgetRoutes.EXPENSE_ID)
+                val expenses by viewModel.expenses.collectAsStateWithLifecycle()
+                val original = expenses.firstOrNull { it.id == expenseId }
+                if (original == null) {
+                    androidx.compose.material3.Text("Expense not found")
+                } else {
+                    val categories = ExpenseCategory.entries.associateBy(ExpenseCategory::displayName)
+                    ExpenseEditorScreen(
+                        expense = copyExpenseDraft(original),
+                        categories = categories.keys.toList(),
+                        onSave = { title, amount, categoryName, date ->
+                            val category = categories[categoryName]
+                            if (category == null) "Choose a category"
+                            else viewModel.addExpense(title, amount.toString(), category, date)
+                        },
+                        onBack = { navController.popBackStack(BudgetRoutes.EXPENSES, inclusive = false) }
+                    )
+                }
             }
             composable(
                 route = BudgetRoutes.EDIT_EXPENSE,
