@@ -61,11 +61,13 @@ fun ExpenseListScreen(
     onDismissUndo: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val undoMessage = stringResource(R.string.undo_delete_message)
+    val undoLabel = stringResource(R.string.undo)
     LaunchedEffect(deletedExpenseTitle) {
         if (deletedExpenseTitle != null) {
             val result = snackbarHostState.showSnackbar(
-                message = stringResource(R.string.undo_delete_message),
-                actionLabel = stringResource(R.string.undo)
+                message = undoMessage,
+                actionLabel = undoLabel
             )
             if (result == SnackbarResult.ActionPerformed) onUndoDelete() else onDismissUndo()
         }
