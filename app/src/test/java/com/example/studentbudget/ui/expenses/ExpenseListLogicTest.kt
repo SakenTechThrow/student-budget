@@ -6,6 +6,7 @@ import com.example.studentbudget.data.settings.ExpenseSort
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -47,6 +48,14 @@ class ExpenseListLogicTest {
             month = YearMonth.of(2026, 12)
         )
         assertEquals(listOf(2), result.map { it.id })
+    }
+
+    @Test fun resetIsEnabledOnlyWhenAnyJournalFilterIsActive() {
+        assertFalse(hasActiveJournalFilters("", null, null, ExpenseSort.NEWEST_FIRST))
+        assertTrue(hasActiveJournalFilters(" lunch ", null, null, ExpenseSort.NEWEST_FIRST))
+        assertTrue(hasActiveJournalFilters("", ExpenseCategory.FOOD, null, ExpenseSort.NEWEST_FIRST))
+        assertTrue(hasActiveJournalFilters("", null, YearMonth.of(2026, 12), ExpenseSort.NEWEST_FIRST))
+        assertTrue(hasActiveJournalFilters("", null, null, ExpenseSort.HIGHEST_AMOUNT_FIRST))
     }
 
     @Test fun visibleTotalUsesOnlyFilteredRows() {

@@ -6,6 +6,7 @@
     <string name="search_expenses">Search expenses</string>
     <string name="all_months">All months</string>
     <string name="visible_expenses_count">%1$d expenses shown</string>
+    <string name="clear_filters">Clear filters</string>
     <string name="add_expense">Add expense</string>
     <string name="back">Back</string>
     <string name="expense_not_found">Expense not found</string>
