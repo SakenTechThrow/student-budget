@@ -123,4 +123,6 @@ internal data class MonthSummaries(
     val month: YearMonth,
     val current: MonthlyStatistics,
     val previous: MonthlyStatistics
-)
+) {
+    val difference: Long get() = current.total - previous.total
+}

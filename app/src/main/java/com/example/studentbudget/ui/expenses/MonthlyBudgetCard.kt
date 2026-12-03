@@ -15,23 +15,23 @@ import com.example.studentbudget.ui.profile.BudgetStatus
 import com.example.studentbudget.ui.profile.MonthlyBudget
 
 @Composable
-internal fun MonthlyBudgetCard(budget: MonthlyBudget) {
+internal fun MonthlyBudgetCard(budget: MonthlyBudget, title: String = "Monthly budget") {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Monthly budget", style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium)
             Text("Spent this month: ${formatTenge(budget.spent)}")
             val limit = budget.limit
             val balance = budget.balance
             if (limit == null || balance == null) {
-                Text("Set a monthly limit in Profile.")
+                Text("No limit set. Set a monthly limit in Profile.")
             } else {
                 Text("Limit: ${formatTenge(limit)}")
                 LinearProgressIndicator({ budget.progress }, modifier = Modifier.fillMaxWidth())
                 if (balance >= 0) Text("Remaining: ${formatTenge(balance)}")
                 val warning = when (budget.status) {
-                    BudgetStatus.NEAR_LIMIT -> "At least 80% of your monthly limit used."
+                    BudgetStatus.NEAR_LIMIT -> "At least 80% of this monthly limit used."
                     BudgetStatus.REACHED -> "Monthly limit reached."
-                    BudgetStatus.EXCEEDED -> "Over your monthly limit by ${formatTenge(-balance)}."
+                    BudgetStatus.EXCEEDED -> "Over this monthly limit by ${formatTenge(-balance)}."
                     else -> null
                 }
                 if (warning != null) Text(warning, color = MaterialTheme.colorScheme.error)

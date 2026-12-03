@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.studentbudget.data.settings.BudgetSettings
 import com.example.studentbudget.data.settings.BudgetTheme
+import com.example.studentbudget.data.ExpenseCategory
 import java.io.IOException
 import kotlinx.coroutines.launch
 
@@ -35,7 +37,8 @@ internal fun ProfileScreen(
     settings: BudgetSettings,
     onSaveName: suspend (String) -> Unit,
     onSaveTheme: suspend (BudgetTheme) -> Unit,
-    onSaveLimit: suspend (Long?) -> Unit
+    onSaveLimit: suspend (Long?) -> Unit,
+    onSaveCategoryLimit: suspend (ExpenseCategory, Long?) -> Unit
 ) {
     var nameDraft by rememberSaveable(settings.profileName) { mutableStateOf(settings.profileName) }
     var nameError by rememberSaveable { mutableStateOf(false) }
@@ -96,5 +99,18 @@ internal fun ProfileScreen(
         }
         item { ThemeOptions(settings.theme, onSaveTheme) }
         item { MonthlyLimitEditor(settings.monthlyLimit, onSaveLimit) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Category limits", style = MaterialTheme.typography.titleLarge)
+                Text("Each limit applies every month, independently of the overall budget. Clear a field and save to remove its limit.")
+            }
+        }
+        items(ExpenseCategory.entries, key = { it.name }) { category ->
+            MonthlyLimitEditor(
+                limit = settings.categoryLimits[category],
+                onSave = { onSaveCategoryLimit(category, it) },
+                label = "${category.displayName} monthly limit (₸)"
+            )
+        }
     }
 }
