@@ -9,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -34,6 +35,28 @@ class ExchangeRateCacheTest {
             cache.save(listOf(usd, eur))
             assertEquals(listOf(updatedUsd, eur), cache.save(listOf(updatedUsd)))
             assertEquals(listOf(updatedUsd, eur), cache.save(listOf(usd)))
+        }
+    }
+
+    @Test
+    fun combinesAUsdOnlyResponseWithSavedEur() = runBlocking {
+        val updatedUsd = usd.copy(kztPerUnit = BigDecimal("509"), date = "2026-11-26")
+        val repository = ExchangeRatesRepository { base ->
+            if (base == "USD") {
+                listOf(FrankfurterRate("USD", "KZT", updatedUsd.kztPerUnit, updatedUsd.date))
+            } else {
+                emptyList()
+            }
+        }
+        withCache { cache ->
+            cache.save(listOf(usd, eur))
+            val refresh = repository.refreshRates(cache, cache.read())
+
+            assertEquals(listOf(updatedUsd, eur), refresh.rates)
+            assertEquals(setOf(ExchangeCurrency.USD), refresh.updatedCurrencies)
+            assertEquals(listOf(updatedUsd, eur), cache.read())
+            assertFalse(refresh.requestFailed)
+            assertFalse(refresh.cacheWriteFailed)
         }
     }
 
