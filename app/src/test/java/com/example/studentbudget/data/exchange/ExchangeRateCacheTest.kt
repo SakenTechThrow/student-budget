@@ -2,6 +2,7 @@ package com.example.studentbudget.data.exchange
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import java.io.File
+import java.io.IOException
 import java.math.BigDecimal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +11,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -35,6 +37,41 @@ class ExchangeRateCacheTest {
             cache.save(listOf(usd, eur))
             assertEquals(listOf(updatedUsd, eur), cache.save(listOf(updatedUsd)))
             assertEquals(listOf(updatedUsd, eur), cache.save(listOf(usd)))
+        }
+    }
+
+    @Test
+    fun keepsSavedRatesAndTheirDatesWhenReopenedOffline() = runBlocking {
+        withExchangeRateCache(directory.root) { it.save(listOf(usd, eur)) }
+
+        withExchangeRateCache(directory.root) { cache ->
+            val repository = ExchangeRatesRepository(cache) { throw IOException("Offline") }
+            val refresh = repository.refreshRates(repository.cachedRates())
+
+            assertEquals(listOf(usd, eur), refresh.rates)
+            assertTrue(refresh.updatedCurrencies.isEmpty())
+            assertTrue(refresh.requestFailed)
+        }
+    }
+
+    @Test
+    fun retryPersistsBothRatesAfterTheConnectionReturns() = runBlocking {
+        withExchangeRateCache(directory.root) { cache ->
+            var connected = false
+            val repository = ExchangeRatesRepository(cache) { base ->
+                if (!connected) throw IOException("Offline")
+                val rate = if (base == "USD") usd else eur
+                listOf(FrankfurterRate(base, "KZT", rate.kztPerUnit, rate.date))
+            }
+            val unavailable = repository.refreshRates(emptyList())
+            assertTrue(unavailable.requestFailed)
+            assertTrue(unavailable.rates.isEmpty())
+
+            connected = true
+            val recovered = repository.refreshRates(repository.cachedRates())
+            assertFalse(recovered.requestFailed)
+            assertEquals(ExchangeCurrency.entries.toSet(), recovered.updatedCurrencies)
+            assertEquals(listOf(usd, eur), repository.cachedRates())
         }
     }
 

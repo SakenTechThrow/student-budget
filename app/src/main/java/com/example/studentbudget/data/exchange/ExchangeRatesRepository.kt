@@ -9,7 +9,7 @@ import retrofit2.HttpException
 
 internal class ExchangeRatesRepository(
     private val cache: ExchangeRateCache,
-    private val fetchRates: suspend (String) -> List<FrankfurterRate>
+    private val fetchRates: suspend (String) -> List<FrankfurterRate?>
 ) {
     suspend fun cachedRates(): List<ExchangeRate> = try {
         cache.read()
@@ -48,7 +48,7 @@ internal class ExchangeRatesRepository(
 
     private suspend fun fetchQuote(currency: ExchangeCurrency): Result<ExchangeRate?> = try {
         val latest = fetchRates(currency.name)
-            .mapNotNull { it.toExchangeRate(currency) }
+            .mapNotNull { it?.toExchangeRate(currency) }
             .maxByOrNull { it.date }
         Result.success(latest)
     } catch (error: IOException) {

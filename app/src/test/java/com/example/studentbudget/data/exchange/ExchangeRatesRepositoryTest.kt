@@ -92,6 +92,33 @@ class ExchangeRatesRepositoryTest {
     }
 
     @Test
+    fun ignoresMalformedAndZeroPricesAlongsideAValidQuote() = runBlocking {
+        val result = refresh { base ->
+            if (base == "USD") {
+                decode(
+                    """
+                    [
+                        null,
+                        {"base":"USD","quote":"KZT","rate":{"invalid":true},"date":"2026-11-28"},
+                        {"base":"USD","quote":"KZT","rate":"unknown","date":"2026-11-27"},
+                        {"base":"USD","quote":"KZT","rate":0,"date":"2026-11-26"},
+                        {"base":"USD","quote":"KZT","rate":500.50,"date":"2026-11-25"}
+                    ]
+                    """.trimIndent()
+                )
+            } else {
+                emptyList()
+            }
+        }
+
+        assertEquals(
+            listOf(ExchangeRate(ExchangeCurrency.USD, BigDecimal("500.50"), "2026-11-25")),
+            result.rates
+        )
+        assertEquals(setOf(ExchangeCurrency.USD), result.updatedCurrencies)
+    }
+
+    @Test
     fun reportsTotalNetworkFailureWithNoSavedRates() = runBlocking {
         val result = refresh { throw IOException("Offline") }
 
@@ -100,11 +127,11 @@ class ExchangeRatesRepositoryTest {
     }
 
     private suspend fun refresh(
-        fetchRates: suspend (String) -> List<FrankfurterRate>
+        fetchRates: suspend (String) -> List<FrankfurterRate?>
     ): ExchangeRateRefresh = withExchangeRateCache(directory.root) { cache ->
         ExchangeRatesRepository(cache, fetchRates).refreshRates(emptyList())
     }
 
-    private fun decode(json: String): List<FrankfurterRate> =
-        Gson().fromJson(json, object : TypeToken<List<FrankfurterRate>>() {})
+    private fun decode(json: String): List<FrankfurterRate?> =
+        Gson().fromJson(json, object : TypeToken<List<FrankfurterRate?>>() {})
 }
