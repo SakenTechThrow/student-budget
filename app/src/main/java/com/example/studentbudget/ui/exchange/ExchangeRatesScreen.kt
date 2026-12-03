@@ -104,16 +104,18 @@ private fun ExchangeRatesScreen(
                 Button(onClick = onRefresh, enabled = !state.isRefreshing) {
                     Text(stringResource(R.string.exchange_refresh))
                 }
-                CurrencyConverter(
-                    rates = state.rates,
-                    currency = currency,
-                    onCurrencyChange = onCurrencyChange,
-                    direction = direction,
-                    onDirectionChange = onDirectionChange,
-                    amount = amount,
-                    onAmountChange = onAmountChange
-                )
             }
+        }
+        if (state != ExchangeRatesState.Loading) {
+            CurrencyConverter(
+                rates = (state as? ExchangeRatesState.Success)?.rates.orEmpty(),
+                currency = currency,
+                onCurrencyChange = onCurrencyChange,
+                direction = direction,
+                onDirectionChange = onDirectionChange,
+                amount = amount,
+                onAmountChange = onAmountChange
+            )
         }
     }
 }

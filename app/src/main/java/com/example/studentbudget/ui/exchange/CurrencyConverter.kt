@@ -32,12 +32,12 @@ internal fun CurrencyConverter(
     amount: String,
     onAmountChange: (String) -> Unit
 ) {
-    val selectedRate = rates.firstOrNull { it.currency == currency } ?: rates.first()
-    val currencyCode = selectedRate.currency.name
+    val selectedRate = rates.firstOrNull { it.currency == currency }
+    val currencyCode = currency.name
     val toTenge = direction == ConversionDirection.TO_KZT
     val inputCurrency = if (toTenge) currencyCode else "KZT"
     val outputCurrency = if (toTenge) "₸" else currencyCode
-    val converted = convertAmount(amount, selectedRate.kztPerUnit, direction)
+    val converted = convertAmount(amount, selectedRate?.kztPerUnit, direction)
     val feedback = when (converted) {
         ConversionResult.InvalidAmount -> stringResource(R.string.exchange_invalid_amount)
         ConversionResult.UnavailableRate -> stringResource(
@@ -53,11 +53,11 @@ internal fun CurrencyConverter(
             style = MaterialTheme.typography.titleLarge
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            rates.forEach { rate ->
+            ExchangeCurrency.entries.forEach { option ->
                 FilterChip(
-                    selected = rate.currency == selectedRate.currency,
-                    onClick = { onCurrencyChange(rate.currency) },
-                    label = { Text(rate.currency.name) }
+                    selected = option == currency,
+                    onClick = { onCurrencyChange(option) },
+                    label = { Text(option.name) }
                 )
             }
         }
