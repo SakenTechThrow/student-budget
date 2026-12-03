@@ -1,0 +1,13 @@
+<resources>
+    <string name="expense_export_button">Export CSV</string>
+    <string name="expense_export_all">All expenses</string>
+    <string name="expense_export_this_month">This month</string>
+    <string name="expense_export_last_month">Last month</string>
+    <string name="expense_export_preparing">Preparing export…</string>
+    <string name="expense_export_saving">Saving CSV…</string>
+    <string name="expense_export_empty">No expenses to export for this period.</string>
+    <string name="expense_export_saved">CSV file saved.</string>
+    <string name="expense_export_read_failed">Could not read your expenses. Try exporting again.</string>
+    <string name="expense_export_write_failed">Could not save the CSV file. Try exporting again.</string>
+    <string name="expense_export_picker_unavailable">No file picker is available on this device.</string>
+</resources>

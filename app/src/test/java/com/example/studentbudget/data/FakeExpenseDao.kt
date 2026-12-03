@@ -18,6 +18,12 @@ internal class FakeExpenseDao : ExpenseDao {
         return id.toLong()
     }
 
+    override suspend fun getAll() = expenses.value
+
+    override suspend fun insertAll(expenses: List<ExpenseEntity>) {
+        expenses.forEach { insert(it) }
+    }
+
     override suspend fun restore(expense: ExpenseEntity): Long {
         if (expenses.value.any { it.id == expense.id }) return -1L
         expenses.value = expenses.value + expense

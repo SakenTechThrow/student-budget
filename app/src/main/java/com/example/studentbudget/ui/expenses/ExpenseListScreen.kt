@@ -50,6 +50,7 @@ fun ExpenseListScreen(
     onCategorySelected: (String?) -> Unit = {},
     sort: ExpenseSort = ExpenseSort.NEWEST_FIRST,
     onSortChange: (ExpenseSort) -> Unit = {},
+    csvActions: (@Composable () -> Unit)? = null,
     query: String = "",
     onQueryChange: (String) -> Unit = {},
     selectedMonth: YearMonth? = null,
@@ -183,6 +184,7 @@ fun ExpenseListScreen(
                     Text(stringResource(R.string.add_expense))
                 }
             }
+            if (csvActions != null) item { csvActions() }
             item { Text(stringResource(R.string.visible_expenses_count, expenses.size)) }
             if (expenses.isEmpty()) {
                 item {

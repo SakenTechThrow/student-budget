@@ -1,5 +1,6 @@
 package com.example.studentbudget.ui.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.material3.Scaffold
@@ -33,6 +34,10 @@ import com.example.studentbudget.ui.exchange.ExchangeRatesViewModel
 import com.example.studentbudget.ui.expenses.ExpenseListItem
 import com.example.studentbudget.ui.expenses.ExpenseListScreen
 import com.example.studentbudget.ui.expenses.MonthlyBudgetCard
+import com.example.studentbudget.ui.export.ExpenseExportViewModel
+import com.example.studentbudget.ui.export.rememberExpenseExportAction
+import com.example.studentbudget.ui.importcsv.ExpenseImportViewModel
+import com.example.studentbudget.ui.importcsv.rememberExpenseImportAction
 import com.example.studentbudget.ui.profile.MonthlyBudget
 import com.example.studentbudget.ui.profile.ProfileScreen
 import com.example.studentbudget.ui.statistics.StatisticsScreen
@@ -42,6 +47,8 @@ import java.time.YearMonth
 @Composable
 internal fun BudgetNavHost(
     viewModel: BudgetViewModel,
+    expenseExportViewModel: ExpenseExportViewModel,
+    expenseImportViewModel: ExpenseImportViewModel,
     exchangeRatesViewModel: () -> ExchangeRatesViewModel
 ) {
     val navController = rememberNavController()
@@ -82,6 +89,8 @@ internal fun BudgetNavHost(
                 )
                 val summary = categoryTotals(expenses).mapKeys { it.key.displayName }
                 val scope = rememberCoroutineScope()
+                val exportAction = rememberExpenseExportAction(expenseExportViewModel)
+                val importAction = rememberExpenseImportAction(expenseImportViewModel)
                 ExpenseListScreen(
                     expenses = visible.map { expense ->
                         ExpenseListItem(expense.id, expense.title, expense.amount, expense.category.displayName)
@@ -119,7 +128,13 @@ internal fun BudgetNavHost(
                     onDismissUndo = { viewModel.dismissUndo() },
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
-                    monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) }
+                    monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) },
+                    csvActions = {
+                        Column {
+                            exportAction()
+                            importAction()
+                        }
+                    }
                 )
             }
             composable(BudgetRoutes.STATISTICS) {

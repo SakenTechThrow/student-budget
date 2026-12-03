@@ -11,12 +11,15 @@ import androidx.compose.ui.graphics.luminance
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.studentbudget.data.ExpenseRepository
 import com.example.studentbudget.data.local.BudgetDatabase
 import com.example.studentbudget.data.settings.SettingsRepository
 import com.example.studentbudget.ui.exchange.ExchangeRatesViewModel
+import com.example.studentbudget.ui.export.ExpenseExportViewModel
+import com.example.studentbudget.ui.importcsv.ExpenseImportViewModel
 import com.example.studentbudget.ui.navigation.BudgetNavHost
 import com.example.studentbudget.ui.theme.StudentBudgetTheme
 import com.example.studentbudget.viewmodel.BudgetViewModel
@@ -25,16 +28,29 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val repository = ExpenseRepository(BudgetDatabase.getInstance(applicationContext).expenseDao())
         val factory = viewModelFactory {
             initializer {
-                val dao = BudgetDatabase.getInstance(applicationContext).expenseDao()
                 BudgetViewModel(
-                    repository = ExpenseRepository(dao),
+                    repository = repository,
                     settingsRepository = SettingsRepository(applicationContext)
                 )
             }
+            initializer {
+                ExpenseExportViewModel(
+                    repository = repository,
+                    resolver = applicationContext.contentResolver,
+                    savedState = createSavedStateHandle()
+                )
+            }
+            initializer {
+                ExpenseImportViewModel(repository, applicationContext.contentResolver)
+            }
         }
-        val viewModel = ViewModelProvider(this, factory)[BudgetViewModel::class.java]
+        val provider = ViewModelProvider(this, factory)
+        val viewModel = provider[BudgetViewModel::class.java]
+        val expenseExportViewModel = provider[ExpenseExportViewModel::class.java]
+        val expenseImportViewModel = provider[ExpenseImportViewModel::class.java]
         val exchangeRatesViewModel by lazy {
             ViewModelProvider(this, ExchangeRatesViewModel.factory)[ExchangeRatesViewModel::class.java]
         }
@@ -48,7 +64,7 @@ class MainActivity : ComponentActivity() {
                         isAppearanceLightNavigationBars = lightBackground
                     }
                 }
-                BudgetNavHost(viewModel) { exchangeRatesViewModel }
+                BudgetNavHost(viewModel, expenseExportViewModel, expenseImportViewModel) { exchangeRatesViewModel }
             }
         }
     }

@@ -12,6 +12,9 @@ class ExpenseRepository(private val dao: ExpenseDao) {
         rows.map { it.toExpense() }
     }
 
+    internal suspend fun importExpenses(expenses: List<Expense>, includeDuplicates: Boolean): Int =
+        dao.importExpenses(expenses, includeDuplicates)
+
     suspend fun findById(id: Int): Expense? = dao.findById(id)?.toExpense()
 
     suspend fun addExpense(
