@@ -62,7 +62,7 @@ internal fun StatisticsScreen(
             }
         }
         item {
-            Text("Month comparison", style = MaterialTheme.typography.titleMedium)
+            Text("Month comparison", modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             Text("${summaries.month.format(monthFormatter)}: ${formatTenge(summaries.current.total)}")
             Text("${summaries.month.minusMonths(1).format(monthFormatter)}: ${formatTenge(summaries.previous.total)}")
             Text(when {
@@ -80,14 +80,14 @@ internal fun StatisticsScreen(
             item { Text("No expenses for this month.") }
         } else {
             item {
-                Text("Largest expense", style = MaterialTheme.typography.titleMedium)
+                Text("Largest expense", modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 val largest = statistics.largestExpense
                 Text(largest.title)
                 Text(largest.category.displayName, style = MaterialTheme.typography.bodyMedium)
                 Text(formatTenge(largest.amount.toLong()))
             }
             item {
-                Text("Spending by category", style = MaterialTheme.typography.titleMedium)
+                Text("Spending by category", modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 Text("Tap a category to see its expenses for this month.")
             }
             items(statistics.categories, key = { it.first.name }) { (category, amount) ->

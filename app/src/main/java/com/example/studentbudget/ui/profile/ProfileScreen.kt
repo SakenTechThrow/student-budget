@@ -25,6 +25,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.studentbudget.data.settings.BudgetSettings
 import com.example.studentbudget.data.settings.BudgetTheme
@@ -49,7 +51,7 @@ internal fun ProfileScreen(
         contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        item { Text("Profile", style = MaterialTheme.typography.headlineMedium) }
+        item { Text("Profile", modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium) }
         item {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -101,7 +103,7 @@ internal fun ProfileScreen(
         item { MonthlyLimitEditor(settings.monthlyLimit, onSaveLimit) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Category limits", style = MaterialTheme.typography.titleLarge)
+                Text("Category limits", modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 Text("Each limit applies every month, independently of the overall budget. Clear a field and save to remove its limit.")
             }
         }
