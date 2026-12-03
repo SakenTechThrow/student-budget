@@ -30,6 +30,24 @@ class ExpenseRepositoryTest {
         assertTrue(repository.expenses.first().isEmpty())
     }
 
+    @Test fun deletedExpenseCanBeRestoredOnceWithOriginalDetails() = runBlocking {
+        val original = repository.addExpense(
+            "Lunch", 1500, ExpenseCategory.FOOD, LocalDate.of(2026, 12, 1)
+        )
+        assertTrue(repository.deleteExpense(original.id))
+        assertTrue(repository.restoreExpense(original))
+        assertEquals(listOf(original), repository.expenses.first())
+        assertFalse(repository.restoreExpense(original))
+    }
+
+    @Test fun restoredIdIsNotReusedByNextNewExpense() = runBlocking {
+        val first = repository.addExpense("Lunch", 1500, ExpenseCategory.FOOD)
+        repository.deleteExpense(first.id)
+        assertTrue(repository.restoreExpense(first))
+        val next = repository.addExpense("Coffee", 500, ExpenseCategory.FOOD)
+        assertTrue(next.id > first.id)
+    }
+
     @Test fun addingAfterDeletionKeepsIdsUnique() = runBlocking {
         val first = repository.addExpense("Lunch", 1500, ExpenseCategory.FOOD)
         repository.deleteExpense(first.id)

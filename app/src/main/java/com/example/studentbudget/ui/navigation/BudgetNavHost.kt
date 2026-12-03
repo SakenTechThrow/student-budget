@@ -24,6 +24,9 @@ import com.example.studentbudget.data.settings.ExpenseSort
 import com.example.studentbudget.ui.addexpense.ExpenseEditorScreen
 import com.example.studentbudget.ui.expenses.categoryTotals
 import com.example.studentbudget.ui.expenses.visibleExpenses
+import com.example.studentbudget.ui.expenses.visibleExpenseTotal
+import com.example.studentbudget.ui.expenses.hasActiveJournalFilters
+import com.example.studentbudget.ui.expenses.copyExpenseDraft
 import kotlinx.coroutines.launch
 import com.example.studentbudget.ui.details.ExpenseDetailsScreen
 import com.example.studentbudget.ui.exchange.ExchangeRatesRoute
@@ -39,6 +42,7 @@ import com.example.studentbudget.ui.profile.MonthlyBudget
 import com.example.studentbudget.ui.profile.ProfileScreen
 import com.example.studentbudget.ui.statistics.StatisticsScreen
 import com.example.studentbudget.viewmodel.BudgetViewModel
+import java.time.YearMonth
 
 @Composable
 internal fun BudgetNavHost(
@@ -73,9 +77,16 @@ internal fun BudgetNavHost(
                 val total by viewModel.totalAmount.collectAsStateWithLifecycle()
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
+                val deletedExpense by viewModel.deletedExpense.collectAsStateWithLifecycle()
                 var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+                var searchQuery by rememberSaveable { mutableStateOf("") }
+                var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
                 val selectedCategory = ExpenseCategory.entries.firstOrNull { it.displayName == categoryName }
-                val visible = visibleExpenses(expenses, selectedCategory, settings.expenseSort)
+                val selectedMonth = monthKey?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+                val availableMonths = expenses.map { YearMonth.from(it.purchaseDate) }.distinct().sortedDescending()
+                val visible = visibleExpenses(
+                    expenses, selectedCategory, settings.expenseSort, searchQuery, selectedMonth
+                )
                 val summary = categoryTotals(expenses).mapKeys { it.key.displayName }
                 val scope = rememberCoroutineScope()
                 val exportAction = rememberExpenseExportAction(expenseExportViewModel)
@@ -92,10 +103,29 @@ internal fun BudgetNavHost(
                             launchSingleTop = true
                         }
                     },
-                    total = total,
+                    total = visibleExpenseTotal(visible),
                     categorySummary = summary,
                     selectedCategory = categoryName,
                     onCategorySelected = { categoryName = it },
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    selectedMonth = selectedMonth,
+                    availableMonths = availableMonths,
+                    onMonthSelected = { monthKey = it?.toString() },
+                    isDatabaseEmpty = expenses.isEmpty(),
+                    filtersActive = hasActiveJournalFilters(
+                        searchQuery, selectedCategory, selectedMonth, settings.expenseSort
+                    ),
+                    onResetFilters = {
+                        searchQuery = ""
+                        categoryName = null
+                        monthKey = null
+                        scope.launch { viewModel.setExpenseSort(ExpenseSort.NEWEST_FIRST) }
+                    },
+                    deletedExpenseId = deletedExpense?.id,
+                    deletedExpenseTitle = deletedExpense?.title,
+                    onUndoDelete = { scope.launch { viewModel.undoDelete() } },
+                    onDismissUndo = { viewModel.dismissUndo() },
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
                     monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) },
@@ -148,10 +178,37 @@ internal fun BudgetNavHost(
                     onEdit = {
                         if (expenseId != null) navController.navigate(BudgetRoutes.editExpense(expenseId))
                     },
+                    onCopy = {
+                        if (expenseId != null) navController.navigate(BudgetRoutes.copyExpense(expenseId))
+                    },
                     onDelete = {
                         if (expenseId != null) viewModel.deleteExpense(expenseId) else false
                     }
                 )
+            }
+            composable(
+                route = BudgetRoutes.COPY_EXPENSE,
+                arguments = listOf(navArgument(BudgetRoutes.EXPENSE_ID) { type = NavType.IntType })
+            ) { entry ->
+                val expenseId = entry.arguments?.getInt(BudgetRoutes.EXPENSE_ID)
+                val expenses by viewModel.expenses.collectAsStateWithLifecycle()
+                val original = expenses.firstOrNull { it.id == expenseId }
+                if (original == null) {
+                    androidx.compose.material3.Text("Expense not found")
+                } else {
+                    val categories = ExpenseCategory.entries.associateBy(ExpenseCategory::displayName)
+                    ExpenseEditorScreen(
+                        expense = copyExpenseDraft(original),
+                        categories = categories.keys.toList(),
+                        onSave = { title, amount, categoryName, date ->
+                            val category = categories[categoryName]
+                            if (category == null) "Choose a category"
+                            else viewModel.addExpense(title, amount.toString(), category, date)
+                        },
+                        onBack = { navController.popBackStack(BudgetRoutes.EXPENSES, inclusive = false) },
+                        isCopy = true
+                    )
+                }
             }
             composable(
                 route = BudgetRoutes.EDIT_EXPENSE,

@@ -2,6 +2,7 @@ package com.example.studentbudget.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -37,6 +38,9 @@ interface ExpenseDao {
         if (selected.isNotEmpty()) insertAll(selected.map { it.copy(id = 0).toEntity() })
         return selected.size
     }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun restore(expense: ExpenseEntity): Long
 
     @Update
     suspend fun update(expense: ExpenseEntity): Int
