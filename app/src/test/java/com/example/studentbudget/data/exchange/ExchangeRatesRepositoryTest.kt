@@ -75,6 +75,17 @@ class ExchangeRatesRepositoryTest {
         )
     }
 
+    @Test
+    fun returnsUsdWhenTheEurRequestFails() = runBlocking {
+        val usd = ExchangeRate(ExchangeCurrency.USD, BigDecimal("500"), "2026-11-25")
+        val repository = ExchangeRatesRepository { base ->
+            if (base == "EUR") throw IOException("EUR request failed")
+            decode("""[{"base":"USD","quote":"KZT","rate":500,"date":"2026-11-25"}]""")
+        }
+
+        assertEquals(listOf(usd), repository.loadRates())
+    }
+
     @Test(expected = IOException::class)
     fun propagatesNetworkFailure() {
         runBlocking {
