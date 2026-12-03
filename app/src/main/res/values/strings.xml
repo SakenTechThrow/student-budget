@@ -5,7 +5,10 @@
     <string name="no_matching_expenses">No expenses match your search or filters.</string>
     <string name="search_expenses">Search expenses</string>
     <string name="all_months">All months</string>
-    <string name="visible_expenses_count">%1$d expenses shown</string>
+    <plurals name="visible_expenses_count">
+        <item quantity="one">%1$d expense shown</item>
+        <item quantity="other">%1$d expenses shown</item>
+    </plurals>
     <string name="clear_filters">Clear filters</string>
     <string name="expense_deleted">%1$s deleted</string>
     <string name="undo">Undo</string>

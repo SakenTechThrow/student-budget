@@ -32,6 +32,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -185,7 +186,7 @@ fun ExpenseListScreen(
                 }
             }
             if (csvActions != null) item { csvActions() }
-            item { Text(stringResource(R.string.visible_expenses_count, expenses.size)) }
+            item { Text(pluralStringResource(R.plurals.visible_expenses_count, expenses.size, expenses.size)) }
             if (expenses.isEmpty()) {
                 item {
                     Text(
