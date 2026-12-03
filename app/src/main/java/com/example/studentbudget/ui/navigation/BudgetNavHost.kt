@@ -55,6 +55,7 @@ internal fun BudgetNavHost(
     var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var drillDownRevision by rememberSaveable { mutableStateOf(0) }
     val entry by navController.currentBackStackEntryAsState()
     val tab = BudgetTab.entries.firstOrNull { it.route == entry?.destination?.route }
     Scaffold(
@@ -127,6 +128,7 @@ internal fun BudgetNavHost(
                     onDismissUndo = { viewModel.dismissUndo() },
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
+                    drillDownRevision = drillDownRevision,
                     monthlyBudget = { CurrentBudgetCards(summaries.month, summaries.current, settings) },
                     csvActions = {
                         Column {
@@ -140,6 +142,7 @@ internal fun BudgetNavHost(
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
                 StatisticsScreen(summaries, settings) { month, category ->
+                    drillDownRevision++
                     monthKey = month.toString()
                     categoryName = category.displayName
                     searchQuery = ""

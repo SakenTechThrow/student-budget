@@ -18,6 +18,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,9 +65,10 @@ fun ExpenseListScreen(
     deletedExpenseTitle: String? = null,
     onUndoDelete: () -> Unit = {},
     onDismissUndo: () -> Unit = {},
-    monthlyBudget: (@Composable () -> Unit)? = null
+    monthlyBudget: (@Composable () -> Unit)? = null,
+    drillDownRevision: Int = 0
 ) {
-    val listState = rememberLazyListState()
+    val listState = key(drillDownRevision) { rememberLazyListState() }
     val snackbarHostState = remember { SnackbarHostState() }
     val deletedMessage = stringResource(
         R.string.expense_deleted,
