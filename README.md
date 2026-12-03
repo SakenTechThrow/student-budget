@@ -10,6 +10,7 @@ Student Budget is a Kotlin and Jetpack Compose app for tracking student expenses
 | Expense data and ViewModel | Add name |
 | Add Expense form | Add name |
 | Expense Details and navigation | Aidyn Kerembek |
+| Exchange rates and converter (Role C) | Shadiyar |
 
 ## Week 12 features
 
@@ -49,9 +50,31 @@ DataStore. Clear the limit and select Save limit to disable it. The budget
 card reports a warning at 80%, a reached state at 100%, and the overage above
 100%. The limit persists as the calendar month changes.
 
-The Exchange rates tab fetches USD and EUR quotes in KZT from Frankfurter v2.
-It shows available rates and dates, supports retry, and converts positive
-amounts using the loaded quote.
+### Week 14 — Exchange Rates and Converter (Role C)
+
+The **Exchange rates** tab loads USD and EUR quotes in KZT independently from
+Frankfurter v2. Each card shows the quote date and its update status. A partial
+response refreshes the currency it contains and keeps the other currency's
+saved quote available. The most recent valid quote for each currency is kept
+in a dedicated Preferences DataStore.
+
+The converter supports USD → KZT, EUR → KZT, KZT → USD and KZT → EUR. It accepts
+a decimal point or comma and displays the result to two decimal places. Compose
+sends refresh requests to the exchange ViewModel, which publishes the quotes and
+status returned by the repository. The converter only displays the calculated
+amount.
+
+#### Role C demo
+
+1. Open **Exchange rates** with an internet connection. Check that both quotes have dates and show **Updated**.
+2. Enter a positive amount and switch directions. Check that the field label and result currency change. Try a decimal amount and then enter zero to see the validation message.
+3. Disable internet access, force-stop the app and reopen **Exchange rates**. Both quotes should keep their dates and show **Saved rate**. Try a conversion using a saved quote.
+4. Restore internet access and tap **Refresh rates**. Check that both quotes show **Updated** again.
+5. Run the exchange tests with the command below. The fixed-rate tests cover 10 USD → 5,000 KZT and 5,000 KZT → 10 USD at 500 KZT per USD. The repository tests cover a USD-only response, invalid quotes, and retry after a connection failure.
+
+```sh
+./gradlew :app:testDebugUnitTest --tests '*exchange*'
+```
 
 
 ### Week 14 — Expense Journal (Role B)
