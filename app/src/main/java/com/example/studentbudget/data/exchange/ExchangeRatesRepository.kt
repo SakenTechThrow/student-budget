@@ -2,8 +2,6 @@ package com.example.studentbudget.data.exchange
 
 import com.google.gson.JsonParseException
 import java.io.IOException
-import java.time.LocalDate
-import java.time.format.DateTimeParseException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -34,16 +32,7 @@ internal class ExchangeRatesRepository(
     }
 
     private fun FrankfurterRate.toExchangeRate(currency: ExchangeCurrency): ExchangeRate? {
-        val price = rate ?: return null
-        val rateDate = date ?: return null
-        val quoteDate = try {
-            LocalDate.parse(rateDate)
-        } catch (_: DateTimeParseException) {
-            return null
-        }
-
-        if (base != currency.name || quote != "KZT" || price.signum() <= 0) return null
-
-        return ExchangeRate(currency, price, quoteDate.toString())
+        if (base != currency.name || quote != "KZT") return null
+        return ExchangeRate.validated(currency, rate, date)
     }
 }
