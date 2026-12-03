@@ -52,6 +52,29 @@ class ExchangeRatesRepositoryTest {
         assertTrue(repository.loadRates().isEmpty())
     }
 
+    @Test
+    fun ignoresImpossibleDatesWhenChoosingTheLatestQuote() = runBlocking {
+        val repository = ExchangeRatesRepository { base ->
+            if (base == "USD") {
+                decode(
+                    """
+                    [
+                        {"base":"USD","quote":"KZT","rate":510,"date":"2026-02-30"},
+                        {"base":"USD","quote":"KZT","rate":500,"date":"2026-02-27"}
+                    ]
+                    """.trimIndent()
+                )
+            } else {
+                emptyList()
+            }
+        }
+
+        assertEquals(
+            listOf(ExchangeRate(ExchangeCurrency.USD, BigDecimal("500"), "2026-02-27")),
+            repository.loadRates()
+        )
+    }
+
     @Test(expected = IOException::class)
     fun propagatesNetworkFailure() {
         runBlocking {
