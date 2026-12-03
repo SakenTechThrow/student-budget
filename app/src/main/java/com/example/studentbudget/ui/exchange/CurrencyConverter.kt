@@ -31,7 +31,7 @@ internal fun CurrencyConverter(
     onAmountChange: (String) -> Unit
 ) {
     val selectedRate = rates.firstOrNull { it.currency == currency } ?: rates.first()
-    val converted = convertToTenge(amount, selectedRate.kztPerUnit)
+    val converted = convertAmount(amount, selectedRate.kztPerUnit, ConversionDirection.TO_KZT)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -56,11 +56,11 @@ internal fun CurrencyConverter(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth()
         )
-        if (converted != null) {
+        if (converted is ConversionResult.Value) {
             Text(
                 text = stringResource(
                     R.string.exchange_result,
-                    formatExchangeAmount(converted, fractionDigits = 2)
+                    formatExchangeAmount(converted.amount, fractionDigits = 2)
                 ),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.headlineSmall
