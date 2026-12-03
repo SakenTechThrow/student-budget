@@ -1,12 +1,21 @@
 <resources>
     <string name="exchange_rates">Exchange rates</string>
     <string name="exchange_loading">Loading exchange rates…</string>
+    <string name="exchange_refreshing">Refreshing exchange rates…</string>
+    <string name="exchange_refresh">Refresh rates</string>
     <string name="exchange_empty">No exchange rates are available right now.</string>
     <string name="exchange_error">Could not load exchange rates. Check your connection and try again.</string>
     <string name="exchange_retry">Retry</string>
     <string name="exchange_rate_value">1 %1$s = %2$s ₸</string>
     <string name="exchange_rate_date">Rate date: %1$s</string>
+    <string name="exchange_quote_updated">Updated</string>
+    <string name="exchange_quote_saved">Saved rate</string>
+    <string name="exchange_quote_unavailable">Rate unavailable</string>
+    <string name="exchange_cache_write_error">Could not save the rates for offline use.</string>
     <string name="exchange_converter">Currency converter</string>
     <string name="exchange_amount">Amount in %1$s</string>
-    <string name="exchange_result">%1$s ₸</string>
+    <string name="exchange_invalid_amount">Enter an amount greater than zero, for example 10.50.</string>
+    <string name="exchange_selected_rate_unavailable">The %1$s rate is unavailable.</string>
+    <string name="exchange_direction" translatable="false">%1$s → %2$s</string>
+    <string name="exchange_result" translatable="false">%1$s %2$s</string>
 </resources>

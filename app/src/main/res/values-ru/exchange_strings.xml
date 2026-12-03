@@ -1,0 +1,19 @@
+<resources>
+    <string name="exchange_rates">Курсы валют</string>
+    <string name="exchange_loading">Загружаем курсы валют…</string>
+    <string name="exchange_refreshing">Обновляем курсы валют…</string>
+    <string name="exchange_refresh">Обновить курсы</string>
+    <string name="exchange_empty">Курсы валют пока недоступны.</string>
+    <string name="exchange_error">Не удалось загрузить курсы. Проверьте подключение и повторите попытку.</string>
+    <string name="exchange_retry">Повторить</string>
+    <string name="exchange_rate_value">1 %1$s = %2$s ₸</string>
+    <string name="exchange_rate_date">Дата котировки %1$s</string>
+    <string name="exchange_quote_updated">Курс обновлён</string>
+    <string name="exchange_quote_saved">Сохранённый курс</string>
+    <string name="exchange_quote_unavailable">Курс недоступен</string>
+    <string name="exchange_cache_write_error">Не удалось сохранить курсы для работы без интернета.</string>
+    <string name="exchange_converter">Конвертер валют</string>
+    <string name="exchange_amount">Сумма в %1$s</string>
+    <string name="exchange_invalid_amount">Введите сумму больше нуля, например 10,50.</string>
+    <string name="exchange_selected_rate_unavailable">Курс %1$s недоступен.</string>
+</resources>

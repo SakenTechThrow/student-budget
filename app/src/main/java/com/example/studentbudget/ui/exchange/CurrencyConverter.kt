@@ -27,11 +27,24 @@ internal fun CurrencyConverter(
     rates: List<ExchangeRate>,
     currency: ExchangeCurrency,
     onCurrencyChange: (ExchangeCurrency) -> Unit,
+    direction: ConversionDirection,
+    onDirectionChange: (ConversionDirection) -> Unit,
     amount: String,
     onAmountChange: (String) -> Unit
 ) {
-    val selectedRate = rates.firstOrNull { it.currency == currency } ?: rates.first()
-    val converted = convertToTenge(amount, selectedRate.kztPerUnit)
+    val selectedRate = rates.firstOrNull { it.currency == currency }
+    val currencyCode = currency.name
+    val toTenge = direction == ConversionDirection.TO_KZT
+    val inputCurrency = if (toTenge) currencyCode else "KZT"
+    val outputCurrency = if (toTenge) "₸" else currencyCode
+    val converted = convertAmount(amount, selectedRate?.kztPerUnit, direction)
+    val feedback = when (converted) {
+        ConversionResult.InvalidAmount -> stringResource(R.string.exchange_invalid_amount)
+        ConversionResult.UnavailableRate -> stringResource(
+            R.string.exchange_selected_rate_unavailable, currencyCode
+        )
+        else -> null
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -40,27 +53,51 @@ internal fun CurrencyConverter(
             style = MaterialTheme.typography.titleLarge
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            rates.forEach { rate ->
+            ExchangeCurrency.entries.forEach { option ->
                 FilterChip(
-                    selected = rate.currency == selectedRate.currency,
-                    onClick = { onCurrencyChange(rate.currency) },
-                    label = { Text(rate.currency.name) }
+                    selected = option == currency,
+                    onClick = { onCurrencyChange(option) },
+                    label = { Text(option.name) }
                 )
             }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = toTenge,
+                onClick = { onDirectionChange(ConversionDirection.TO_KZT) },
+                label = { Text(stringResource(R.string.exchange_direction, currencyCode, "KZT")) }
+            )
+            FilterChip(
+                selected = !toTenge,
+                onClick = { onDirectionChange(ConversionDirection.FROM_KZT) },
+                label = { Text(stringResource(R.string.exchange_direction, "KZT", currencyCode)) }
+            )
         }
         OutlinedTextField(
             value = amount,
             onValueChange = onAmountChange,
-            label = { Text(stringResource(R.string.exchange_amount, selectedRate.currency.name)) },
+            label = { Text(stringResource(R.string.exchange_amount, inputCurrency)) },
             singleLine = true,
+            isError = converted == ConversionResult.InvalidAmount,
+            supportingText = if (feedback != null) {
+                {
+                    Text(
+                        text = feedback,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            } else {
+                null
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth()
         )
-        if (converted != null) {
+        if (converted is ConversionResult.Value) {
             Text(
                 text = stringResource(
                     R.string.exchange_result,
-                    formatExchangeAmount(converted, fractionDigits = 2)
+                    formatExchangeAmount(converted.amount, fractionDigits = 2, fixedDecimals = true),
+                    outputCurrency
                 ),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.headlineSmall

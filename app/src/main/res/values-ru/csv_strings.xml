@@ -1,0 +1,35 @@
+<resources>
+    <string name="expense_export_button">Экспорт CSV</string>
+    <string name="expense_export_all">Все расходы</string>
+    <string name="expense_export_this_month">Текущий месяц</string>
+    <string name="expense_export_last_month">Прошлый месяц</string>
+    <string name="expense_export_preparing">Подготавливаем экспорт…</string>
+    <string name="expense_export_saving">Сохраняем CSV…</string>
+    <string name="expense_export_empty">За этот период нет расходов для экспорта.</string>
+    <string name="expense_export_saved">Файл CSV сохранён.</string>
+    <string name="expense_export_read_failed">Не удалось прочитать расходы. Повторите экспорт.</string>
+    <string name="expense_export_write_failed">Не удалось сохранить файл CSV. Повторите экспорт.</string>
+    <string name="expense_export_picker_unavailable">На этом устройстве недоступен выбор файла.</string>
+
+    <string name="expense_import_button">Импорт CSV</string>
+    <string name="expense_import_reading">Читаем CSV…</string>
+    <string name="expense_import_saving">Импортируем расходы…</string>
+    <string name="expense_import_preview">Предпросмотр импорта CSV</string>
+    <string name="expense_import_counts">Готово: %1$d · Ошибок: %2$d · Дублей: %3$d</string>
+    <string name="expense_import_include_duplicates">Импортировать дубли</string>
+    <string name="expense_import_confirm">Импортировать (%1$d)</string>
+    <string name="expense_import_saved">Импортировано расходов: %1$d.</string>
+    <string name="expense_import_header_error">В CSV должны быть столбцы date, title, category и amount_kzt.</string>
+    <string name="expense_import_malformed">Неверные кавычки в записи CSV со строки %1$d.</string>
+    <string name="expense_import_too_large">Файл CSV слишком большой. Разделите его на несколько файлов.</string>
+    <string name="expense_import_read_failed">Не удалось прочитать CSV или загрузить расходы. Используйте CSV в кодировке UTF-8 и повторите попытку.</string>
+    <string name="expense_import_write_failed">Не удалось сохранить расходы. Повторите импорт.</string>
+    <string name="expense_import_row_error">Строка %1$d: %2$s</string>
+    <string name="expense_import_row_columns">неверное количество столбцов</string>
+    <string name="expense_import_row_date">укажите корректную дату в формате ГГГГ-ММ-ДД</string>
+    <string name="expense_import_row_title">пустое название</string>
+    <string name="expense_import_row_category">неизвестная категория</string>
+    <string name="expense_import_row_amount">сумма в тенге должна быть положительным целым числом</string>
+    <string name="expense_import_row">%1$s · %2$s · %3$s · %4$d ₸</string>
+    <string name="expense_import_duplicate_line">Строка %1$d: дубликат</string>
+</resources>

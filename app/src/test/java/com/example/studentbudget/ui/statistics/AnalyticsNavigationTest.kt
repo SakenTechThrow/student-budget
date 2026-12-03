@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTextInput
 import com.example.studentbudget.data.ExpenseCategory
 import com.example.studentbudget.data.ExpenseRepository
 import com.example.studentbudget.data.FakeExpenseDao
+import com.example.studentbudget.data.exchange.ExchangeRateCache
 import com.example.studentbudget.data.exchange.ExchangeRatesRepository
 import com.example.studentbudget.data.settings.SettingsRepository
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -78,10 +79,15 @@ class AnalyticsNavigationTest {
         val resolver = compose.activity.contentResolver
         exportViewModel = ExpenseExportViewModel(repository, resolver, SavedStateHandle())
         importViewModel = ExpenseImportViewModel(repository, resolver)
+        val exchangeCache = ExchangeRateCache(PreferenceDataStoreFactory.create(
+            scope = CoroutineScope(Dispatchers.IO + job),
+            produceFile = { File(folder.root, "exchange.preferences_pb") }
+        ))
+        val exchangeRepository = ExchangeRatesRepository(cache = exchangeCache) { emptyList() }
         compose.setContent {
             StudentBudgetTheme {
                 BudgetNavHost(viewModel, exportViewModel, importViewModel) {
-                    ExchangeRatesViewModel(ExchangeRatesRepository { emptyList() })
+                    ExchangeRatesViewModel(exchangeRepository)
                 }
             }
         }

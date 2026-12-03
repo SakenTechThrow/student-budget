@@ -35,6 +35,7 @@ import com.example.studentbudget.data.exchange.ExchangeRate
 internal fun ExchangeRatesRoute(viewModel: ExchangeRatesViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var currency by rememberSaveable { mutableStateOf(ExchangeCurrency.USD) }
+    var direction by rememberSaveable { mutableStateOf(ConversionDirection.TO_KZT) }
     var amount by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(viewModel) {
         viewModel.loadRates()
@@ -42,9 +43,11 @@ internal fun ExchangeRatesRoute(viewModel: ExchangeRatesViewModel) {
 
     ExchangeRatesScreen(
         state = state,
-        onRetry = viewModel::loadRates,
+        onRefresh = viewModel::loadRates,
         currency = currency,
         onCurrencyChange = { currency = it },
+        direction = direction,
+        onDirectionChange = { direction = it },
         amount = amount,
         onAmountChange = { amount = it }
     )
@@ -53,9 +56,11 @@ internal fun ExchangeRatesRoute(viewModel: ExchangeRatesViewModel) {
 @Composable
 private fun ExchangeRatesScreen(
     state: ExchangeRatesState,
-    onRetry: () -> Unit,
+    onRefresh: () -> Unit,
     currency: ExchangeCurrency,
     onCurrencyChange: (ExchangeCurrency) -> Unit,
+    direction: ConversionDirection,
+    onDirectionChange: (ConversionDirection) -> Unit,
     amount: String,
     onAmountChange: (String) -> Unit
 ) {
@@ -69,52 +74,101 @@ private fun ExchangeRatesScreen(
             style = MaterialTheme.typography.headlineMedium
         )
         when (state) {
-            ExchangeRatesState.Loading -> Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                Text(stringResource(R.string.exchange_loading))
-            }
-            ExchangeRatesState.Empty -> Text(stringResource(R.string.exchange_empty))
-            ExchangeRatesState.Error -> {
-                Text(stringResource(R.string.exchange_error))
-                Button(onClick = onRetry) {
+            ExchangeRatesState.Loading -> RateProgress(R.string.exchange_loading)
+            ExchangeRatesState.Empty, ExchangeRatesState.Error -> {
+                val message = if (state == ExchangeRatesState.Error) {
+                    R.string.exchange_error
+                } else {
+                    R.string.exchange_empty
+                }
+                Text(stringResource(message))
+                Button(onClick = onRefresh) {
                     Text(stringResource(R.string.exchange_retry))
                 }
             }
             is ExchangeRatesState.Success -> {
-                state.rates.forEach { RateCard(it) }
-                CurrencyConverter(
-                    rates = state.rates,
-                    currency = currency,
-                    onCurrencyChange = onCurrencyChange,
-                    amount = amount,
-                    onAmountChange = onAmountChange
-                )
+                ExchangeCurrency.entries.forEach { currency ->
+                    RateCard(
+                        currency = currency,
+                        rate = state.rates.firstOrNull { it.currency == currency },
+                        updated = currency in state.updatedCurrencies
+                    )
+                }
+                if (state.cacheWriteFailed) {
+                    Text(
+                        text = stringResource(R.string.exchange_cache_write_error),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                if (state.isRefreshing) RateProgress(R.string.exchange_refreshing)
+                Button(onClick = onRefresh, enabled = !state.isRefreshing) {
+                    Text(stringResource(R.string.exchange_refresh))
+                }
             }
+        }
+        if (state != ExchangeRatesState.Loading) {
+            CurrencyConverter(
+                rates = (state as? ExchangeRatesState.Success)?.rates.orEmpty(),
+                currency = currency,
+                onCurrencyChange = onCurrencyChange,
+                direction = direction,
+                onDirectionChange = onDirectionChange,
+                amount = amount,
+                onAmountChange = onAmountChange
+            )
         }
     }
 }
 
 @Composable
-private fun RateCard(rate: ExchangeRate) {
+private fun RateProgress(message: Int) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+        Text(stringResource(message))
+    }
+}
+
+@Composable
+private fun RateCard(currency: ExchangeCurrency, rate: ExchangeRate?, updated: Boolean) {
+    val status = when {
+        rate == null -> R.string.exchange_quote_unavailable
+        updated -> R.string.exchange_quote_updated
+        else -> R.string.exchange_quote_saved
+    }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = stringResource(
-                    R.string.exchange_rate_value,
-                    rate.currency.name,
-                    formatExchangeAmount(rate.kztPerUnit, fractionDigits = 4)
-                ),
+                text = if (rate == null) {
+                    currency.name
+                } else {
+                    stringResource(
+                        R.string.exchange_rate_value,
+                        currency.name,
+                        formatExchangeAmount(rate.kztPerUnit, fractionDigits = 4)
+                    )
+                },
                 style = MaterialTheme.typography.titleMedium
             )
+            if (rate != null) {
+                Text(
+                    text = stringResource(R.string.exchange_rate_date, rate.date),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             Text(
-                text = stringResource(R.string.exchange_rate_date, rate.date),
-                style = MaterialTheme.typography.bodyMedium
+                text = stringResource(status),
+                color = if (updated) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.tertiary
+                },
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }
