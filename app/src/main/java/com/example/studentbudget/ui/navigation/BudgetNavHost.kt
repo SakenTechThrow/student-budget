@@ -45,6 +45,9 @@ internal fun BudgetNavHost(
     exchangeRatesViewModel: () -> ExchangeRatesViewModel
 ) {
     val navController = rememberNavController()
+    var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
     val entry by navController.currentBackStackEntryAsState()
     val tab = BudgetTab.entries.firstOrNull { it.route == entry?.destination?.route }
     Scaffold(
@@ -71,9 +74,6 @@ internal fun BudgetNavHost(
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
                 val deletedExpense by viewModel.deletedExpense.collectAsStateWithLifecycle()
-                var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
-                var searchQuery by rememberSaveable { mutableStateOf("") }
-                var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
                 val selectedCategory = ExpenseCategory.entries.firstOrNull { it.displayName == categoryName }
                 val selectedMonth = monthKey?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
                 val availableMonths = expenses.map { YearMonth.from(it.purchaseDate) }.distinct().sortedDescending()
@@ -124,7 +124,12 @@ internal fun BudgetNavHost(
             }
             composable(BudgetRoutes.STATISTICS) {
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
-                StatisticsScreen(summaries)
+                StatisticsScreen(summaries) { month, category ->
+                    monthKey = month.toString()
+                    categoryName = category?.displayName
+                    searchQuery = ""
+                    navController.popBackStack(BudgetRoutes.EXPENSES, inclusive = false)
+                }
             }
             composable(BudgetRoutes.PROFILE) {
                 val settings by viewModel.settings.collectAsStateWithLifecycle()

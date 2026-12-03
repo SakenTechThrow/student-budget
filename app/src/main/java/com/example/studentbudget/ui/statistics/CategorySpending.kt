@@ -14,8 +14,13 @@ import com.example.studentbudget.data.ExpenseCategory
 import com.example.studentbudget.ui.expenses.formatTenge
 
 @Composable
-internal fun CategorySpending(category: ExpenseCategory, amount: Long, total: Long) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+internal fun CategorySpending(
+    category: ExpenseCategory,
+    amount: Long,
+    total: Long,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
