@@ -25,6 +25,21 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    // Keep Robolectric's downloaded framework and lock file inside the build directory.
+    val testHome = layout.buildDirectory.dir("tmp/test-home").get().asFile
+    doFirst { testHome.mkdirs() }
+    systemProperty("user.home", testHome.absolutePath)
+    systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+    if (providers.gradleProperty("captureScreenshots").orNull == "true") {
+        systemProperty("studentbudget.screenshots", layout.buildDirectory.dir("reports/screenshots").get().asFile.absolutePath)
+    }
 }
 
 dependencies {
@@ -45,4 +60,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

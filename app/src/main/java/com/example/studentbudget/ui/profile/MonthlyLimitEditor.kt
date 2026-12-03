@@ -21,7 +21,11 @@ import java.io.IOException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun MonthlyLimitEditor(limit: Long?, onSave: suspend (Long?) -> Unit) {
+internal fun MonthlyLimitEditor(
+    limit: Long?,
+    onSave: suspend (Long?) -> Unit,
+    label: String = "Monthly limit (₸)"
+) {
     var draft by rememberSaveable(limit) { mutableStateOf(limit?.toString().orEmpty()) }
     var saving by remember { mutableStateOf(false) }
     var saveError by rememberSaveable { mutableStateOf(false) }
@@ -36,7 +40,7 @@ internal fun MonthlyLimitEditor(limit: Long?, onSave: suspend (Long?) -> Unit) {
                 saveError = false
             },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Monthly limit (₸)") },
+            label = { Text(label) },
             supportingText = {
                 Text(when {
                     invalid -> "Enter a positive whole-tenge amount."

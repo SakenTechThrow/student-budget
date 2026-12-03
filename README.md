@@ -1,81 +1,91 @@
 # Student Budget
 
-Student Budget is a Kotlin and Jetpack Compose app for tracking student expenses in whole Kazakhstani tenge.
+Android-приложение для учёта студенческих расходов в целых казахстанских тенге. Работа подготовлена для Assignments 10 и 11 (недели 12–14).
 
-## Team
+## Функции
 
-| Part | Owner |
-| --- | --- |
-| Android setup and expense list | Saken (`@SakenTechThrow`) |
-| Expense data and ViewModel | Add name |
-| Add Expense form | Add name |
-| Expense Details and navigation | Aidyn Kerembek |
+- **Expenses:** добавление, детали, редактирование, подтверждение удаления и одноразовая отмена через Undo; повтор расхода с сегодняшней датой. Поиск по части названия без учёта регистра и крайних пробелов, совместные фильтры месяца и категории, сортировка, число и сумма видимых записей. Возврат из деталей сохраняет фильтры и положение списка.
+- **CSV:** экспорт всех расходов, текущего или прошлого месяца через системный выбор файла. Импорт с предпросмотром, проверкой строк и обработкой дублей.
+- **Statistics:** текущий и прошлый календарные месяцы, обе суммы и разница в тенге, крупнейшая покупка и категории с суммами. Пустой месяц показывает 0 ₸. Нажатие категории открывает Expenses с её месяцем и категорией, очищая старый поиск.
+- **Бюджеты:** общий лимит и независимые лимиты категорий. Карточки на Expenses и Statistics показывают текущие расходы, остаток, предупреждение при 80%, достижение 100% и сумму превышения. Фильтры журнала не меняют бюджет. Лимиты действуют каждый месяц; новый месяц начинает расчёт расходов с нуля.
+- **Profile:** имя, системная/светлая/тёмная тема, общий лимит и лимит каждой из шести категорий. Пустое поле + Save limit удаляет соответствующий лимит. Имя, тема, сортировка и лимиты сохраняются в Preferences DataStore.
+- **Exchange rates:** загрузка котировок USD/EUR → KZT из Frankfurter v2 с датами, состояния загрузки/ошибки/пустого ответа и повторная попытка, конвертация положительных сумм в тенге.
+- **Хранение:** расходы в Room; даты покупки, категории и целые суммы сохраняются после перезапуска. Все экраны получают обновления одного репозитория через Flow.
 
-## Week 12 features
+## Команда и вклад
 
-- The expense list shows the total, reusable expense cards, an empty state, and an Add expense action. The expense list starts empty after a fresh install.
-- The Add expense form validates the title, positive whole-tenge amount, and category. Save returns to the list once the shared ViewModel accepts the entry. The form keeps entered values after a failed save and across rotation. Back returns without saving.
-- Tapping a card opens details for that expense ID. Details shows the title, category, and formatted amount. Back returns to the previous list.
-- Expenses are stored in Room and persist across app restarts.
+| Блок | Участник | Участок и материалы |
+| --- | --- | --- |
+| A — CSV и перенос данных | Saken (`@SakenTechThrow`) | Room/DataStore, экспорт и импорт CSV в ветке `feature/expense-csv-export` |
+| B — журнал расходов | `@ddauulett` | CRUD, поиск, совместные фильтры, повтор расхода, Undo; [материалы блока B](ROLE2_EXPENSES_WEEK13.md) |
+| C — курсы и конвертер | Shadiyar | Frankfurter API, проверка котировок, состояния экрана и конвертация |
+| D — аналитика и бюджеты | Aidyn Kerembek | Сравнение месяцев, общий и категорийные бюджеты, сохранение настроек, переход к расходам, тесты и этот README |
 
-## Run locally
+Вклад указан по истории репозитория и исходникам. Каждый демонстрирует свой блок и собственные коммиты. [История проекта](https://github.com/SakenTechThrow/student-budget/commits/main/).
 
-1. Open this repository in Android Studio. Install Android SDK 37 and use a JDK compatible with the included Gradle 9.6 wrapper (for example, JDK 17).
-2. Sync the project and run the `app` configuration on an Android 7.0 (API 24) or newer device or emulator.
-3. To build at the command line, use `./gradlew :app:assembleDebug` (`gradlew.bat :app:assembleDebug` on Windows).
+## Статус интеграции Assignments 10 и 11
 
-## How the screens connect
+В `main` объединены перенос данных через CSV (A), журнал расходов (B) и аналитика с бюджетами (D). CSV доступен в разделе Expenses.
 
-`MainActivity` owns one `BudgetViewModel`. `BudgetNavHost` observes its expense list and total, passes valid form input to `addExpense`, and looks up the selected expense by ID for the details screen. See [the data layer notes](PART2_INTEGRATION.md) for the Room and DataStore contracts.
+Для завершения блока C остаются офлайн-кэш, обратная конвертация KZT → USD/EUR и независимая обработка частичного ответа.
 
-## Verify navigation
+## Технологии и архитектура
 
-1. On a fresh install, confirm that the list is empty and the total is 0 ₸.
-2. Open **Add expense**. Enter **Lunch**, **0**, and **Food**, then tap **Save**. The amount error should appear and the form should remain open.
-3. Change the amount to **1500** and tap **Save**. Confirm that the list shows **Lunch** and a total of **1 500 ₸**.
-4. Open **Lunch** and verify **Food** and **1 500 ₸**. Force-stop and reopen the app, then confirm that the same item and total are still present.
+Kotlin, Jetpack Compose / Material 3, Navigation Compose, MVVM, StateFlow, корутины, Room, Preferences DataStore, Retrofit/Gson, Frankfurter v2. Минимальная версия Android — 7.0 (API 24), compile/target SDK — 37. JUnit и Robolectric проверяют вычисления, запись настроек и настоящие Compose-переходы.
 
-Run the unit tests, build, and lint with `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug`.
+`MainActivity` создаёт общий `BudgetViewModel`. Событие Compose → suspend-метод репозитория → Room или DataStore → Flow → StateFlow → обновление экранов. Статистика группирует покупки по `YearMonth` из `purchaseDate`, а не по дате добавления. Суммы и лимиты — `Long`; отдельный расход — положительный `Int`. Изменение даты/суммы/категории, удаление и восстановление пересчитывают статистику и бюджеты из одного списка. Импорт обновляет тот же Room DAO, и импортированные покупки учитываются в статистике по дате покупки. Курсы не изменяют сохранённые суммы покупок.
 
-### Statistics and Profile
+Подробнее: [контракты хранения и интеграции](PART2_INTEGRATION.md), [сценарии блока D](ROLE_D_ANALYTICS.md).
 
-Statistics reads purchase dates from the same Room expense stream as Expenses.
-Switch between This month and Last month to see the total, largest expense, and
-category shares. The Expenses budget card uses the current-month total from the
-same calculation.
+## Запуск
 
-Profile saves the display name, theme, and monthly limit to Preferences
-DataStore. Clear the limit and select Save limit to disable it. The budget
-card reports a warning at 80%, a reached state at 100%, and the overage above
-100%. The limit persists as the calendar month changes.
+1. Клонировать репозиторий и переключиться на `main`.
+2. Открыть корень проекта в Android Studio, установить Android SDK 37 и согласиться с лицензиями SDK. Использовать JDK 21 (подойдёт встроенный JBR Android Studio); Gradle 9.6.0 входит в wrapper.
+3. Выполнить Gradle Sync, выбрать `app` и устройство/эмулятор Android API 24 или новее. Для SDK указать `sdk.dir` в локальном `local.properties` или переменную `ANDROID_HOME`. Локальный путь SDK не коммитится.
+4. Запустить приложение. Новая установка имеет пустую базу, системную тему и отключённые лимиты. Права на файлы всего устройства не нужны; A использует системный выбор документа.
 
-The Exchange rates tab fetches USD and EUR quotes in KZT from Frankfurter v2.
-It shows available rates and dates, supports retry, and converts positive
-amounts using the loaded quote.
+macOS/Linux:
 
+```sh
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+```
 
-### Week 14 — Expense Journal (Role B)
-
-The Expenses screen lets the user search by part of an expense title without case sensitivity. The query is trimmed and can be combined with a purchase month and category filter. Sorting is applied after filtering. The **Clear filters** action resets the query, month, category and sort order.
-
-The list displays the count and subtotal for visible rows. The monthly budget card continues to use the total for the current calendar month, not the filtered subtotal. An empty database and a search with no matches have different messages. The list position and selected filters remain available when the user opens an expense and returns.
-
-From expense details, **Repeat expense** opens a pre-filled form using the original title, category and amount, with today's date. A new Room row is created only after the user presses **Save**.
-
-Deleting an expense first requires confirmation. After deletion, the list shows an **Undo** snackbar. Restoring puts the original expense back with its original ID and purchase details. The same deletion can only be undone once.
-
-#### Role B manual verification
-
-1. Add a Food expense named Lunch for 1 500 ₸ and a Transport expense named Bus for 120 ₸, using different purchase months.
-2. Search for lun and combine it with the Food category and the correct month. Confirm that only Lunch remains and that the visible subtotal is 1 500 ₸.
-3. Press **Clear filters** and confirm that all records and the default sort return.
-4. Open Lunch, press **Repeat expense**, and check that the form contains the same title, category and amount with today's date. Back out without saving; the list must still contain one Lunch row.
-5. Repeat Lunch and save. Confirm that Room now contains two separate rows.
-6. Delete one Lunch row, press **Undo**, and confirm that the original row is restored once. Wait for the snackbar to disappear and confirm that a second undo is not available.
-7. Restart the application and confirm that the saved rows remain in Room.
-
-Run the project checks from Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
+
+APK: `app/build/outputs/apk/debug/app-debug.apk`. Отчёты: `app/build/reports/tests/testDebugUnitTest/index.html` и `app/build/reports/lint-results-debug.html`.
+
+При ограничениях окружения для Kotlin daemon можно добавить `-Pkotlin.compiler.execution.strategy=in-process --no-watch-fs` — версии проекта менять не нужно.
+
+## Скриншоты
+
+Изображения ниже получены из настоящих Compose-экранов с тестовым набором ТЗ через Robolectric Native Graphics (API 35). Это воспроизводимые снимки интерфейса, а не подтверждение ручного запуска на физическом устройстве.
+
+| Сравнение месяцев | Остаток Food и предупреждение |
+| --- | --- |
+| ![Сравнение месяцев](docs/screenshots/statistics-comparison.png) | ![Бюджет Food](docs/screenshots/category-budgets.png) |
+
+| Расходы выбранной категории | Прошлый месяц |
+| --- | --- |
+| ![Фильтр из статистики](docs/screenshots/filtered-expenses.png) | ![Статистика прошлого месяца](docs/screenshots/statistics-previous-month.png) |
+
+| Профиль | Сохранённый лимит категории |
+| --- | --- |
+| ![Профиль](docs/screenshots/profile.png) | ![Настройки лимитов](docs/screenshots/profile-category-limits.png) |
+
+Для повторного получения снимков: `./gradlew :app:testDebugUnitTest --tests '*AnalyticsNavigationTest' -PcaptureScreenshots=true --rerun-tasks`. PNG появятся в `app/build/reports/screenshots/`; после визуальной проверки обновить `docs/screenshots/`.
+
+## Общий сценарий приёмки
+
+1. В пустой базе создать **Lunch / Food / 800 ₸** и **Bus / Transport / 1 200 ₸** текущего месяца; **Dinner / Food / 900 ₸** последнего дня прошлого месяца.
+2. В Profile сохранить общий лимит **2 500 ₸**, Food **1 000 ₸**. В Statistics: текущий месяц **2 000 ₸**, прошлый **900 ₸**, разница **1 100 ₸**. Общий остаток **500 ₸**, Food **200 ₸** и предупреждение 80%.
+3. Ввести в Expenses посторонний поиск, перейти в Statistics и нажать Food текущего месяца. Поиск очищен, месяц и Food выбраны; один Lunch на **800 ₸**. Открыть детали и вернуться — выборка и положение сохраняются. Повторить для прошлого месяца — один Dinner на **900 ₸**.
+4. Изменить сумму/дату/категорию покупки. Проверить обновление обоих месяцев и бюджетов; удалить и отменить удаление. Общий лимит учитывает все категории, Food — только Food. Перед дальнейшей проверкой вернуть исходные данные.
+5. Перезапустить приложение: расходы, имя, тема, сортировка и лимиты сохранены. Поменять/удалить Food limit: общий лимит остаётся. Очистить общий лимит и сохранить: «No limit set». Проверить пустой месяц, 80%, 100% и превышение.
+6. Импортировать три корректные строки и одну ошибочную, проверить предпросмотр до записи; повторный импорт без разрешения совпадений добавляет 0. Экспорт текущего месяца содержит две покупки на **2 000 ₸**, всех месяцев — три. Импортированные записи меняют статистику по дате покупки.
+7. После завершения C: фиксированный курс USD = 500 ₸ — 10 USD → 5 000 ₸ и 5 000 ₸ → 10 USD. Проверить кэш с датой после отключения сети и перезапуска, частичный ответ и повторную загрузку.
+
+На защите A показывает файлы, B — поиск/детали/Undo, D — сравнение/лимиты/переход, C — конвертер и офлайн-режим. В конце — README, тесты и история коммитов.

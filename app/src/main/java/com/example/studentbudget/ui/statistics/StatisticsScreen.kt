@@ -19,12 +19,20 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.studentbudget.ui.expenses.formatTenge
+import com.example.studentbudget.data.ExpenseCategory
+import com.example.studentbudget.data.settings.BudgetSettings
+import com.example.studentbudget.ui.expenses.CurrentBudgetCards
 import com.example.studentbudget.viewmodel.MonthSummaries
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-internal fun StatisticsScreen(summaries: MonthSummaries) {
+internal fun StatisticsScreen(
+    summaries: MonthSummaries,
+    settings: BudgetSettings,
+    onCategoryClick: (YearMonth, ExpenseCategory) -> Unit
+) {
     val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
     var showPrevious by rememberSaveable { mutableStateOf(false) }
     val month = if (showPrevious) summaries.month.minusMonths(1) else summaries.month
@@ -54,6 +62,16 @@ internal fun StatisticsScreen(summaries: MonthSummaries) {
             }
         }
         item {
+            Text("Month comparison", style = MaterialTheme.typography.titleMedium)
+            Text("${summaries.month.format(monthFormatter)}: ${formatTenge(summaries.current.total)}")
+            Text("${summaries.month.minusMonths(1).format(monthFormatter)}: ${formatTenge(summaries.previous.total)}")
+            Text(when {
+                summaries.difference > 0 -> "Spent ${formatTenge(summaries.difference)} more than last month."
+                summaries.difference < 0 -> "Spent ${formatTenge(-summaries.difference)} less than last month."
+                else -> "No change from last month: ${formatTenge(0)}."
+            })
+        }
+        item {
             Text(month.format(monthFormatter))
             Text(formatTenge(statistics.total), style = MaterialTheme.typography.headlineSmall)
             Text("Total spent")
@@ -68,10 +86,16 @@ internal fun StatisticsScreen(summaries: MonthSummaries) {
                 Text(largest.category.displayName, style = MaterialTheme.typography.bodyMedium)
                 Text(formatTenge(largest.amount.toLong()))
             }
-            item { Text("Spending by category", style = MaterialTheme.typography.titleMedium) }
-            items(statistics.categories, key = { it.first.name }) { (category, amount) ->
-                CategorySpending(category, amount, statistics.total)
+            item {
+                Text("Spending by category", style = MaterialTheme.typography.titleMedium)
+                Text("Tap a category to see its expenses for this month.")
             }
+            items(statistics.categories, key = { it.first.name }) { (category, amount) ->
+                CategorySpending(category, amount, statistics.total) { onCategoryClick(month, category) }
+            }
+        }
+        item {
+            CurrentBudgetCards(summaries.month, summaries.current, settings)
         }
     }
 }

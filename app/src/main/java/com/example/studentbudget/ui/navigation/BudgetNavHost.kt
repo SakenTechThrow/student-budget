@@ -33,12 +33,11 @@ import com.example.studentbudget.ui.exchange.ExchangeRatesRoute
 import com.example.studentbudget.ui.exchange.ExchangeRatesViewModel
 import com.example.studentbudget.ui.expenses.ExpenseListItem
 import com.example.studentbudget.ui.expenses.ExpenseListScreen
-import com.example.studentbudget.ui.expenses.MonthlyBudgetCard
+import com.example.studentbudget.ui.expenses.CurrentBudgetCards
 import com.example.studentbudget.ui.export.ExpenseExportViewModel
 import com.example.studentbudget.ui.export.rememberExpenseExportAction
 import com.example.studentbudget.ui.importcsv.ExpenseImportViewModel
 import com.example.studentbudget.ui.importcsv.rememberExpenseImportAction
-import com.example.studentbudget.ui.profile.MonthlyBudget
 import com.example.studentbudget.ui.profile.ProfileScreen
 import com.example.studentbudget.ui.statistics.StatisticsScreen
 import com.example.studentbudget.viewmodel.BudgetViewModel
@@ -52,6 +51,10 @@ internal fun BudgetNavHost(
     exchangeRatesViewModel: () -> ExchangeRatesViewModel
 ) {
     val navController = rememberNavController()
+    // Keep the journal selection at the host so Statistics can set both filters together.
+    var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
     val entry by navController.currentBackStackEntryAsState()
     val tab = BudgetTab.entries.firstOrNull { it.route == entry?.destination?.route }
     Scaffold(
@@ -74,13 +77,9 @@ internal fun BudgetNavHost(
         ) {
             composable(BudgetRoutes.EXPENSES) {
                 val expenses by viewModel.expenses.collectAsStateWithLifecycle()
-                val total by viewModel.totalAmount.collectAsStateWithLifecycle()
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
                 val deletedExpense by viewModel.deletedExpense.collectAsStateWithLifecycle()
-                var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
-                var searchQuery by rememberSaveable { mutableStateOf("") }
-                var monthKey by rememberSaveable { mutableStateOf<String?>(null) }
                 val selectedCategory = ExpenseCategory.entries.firstOrNull { it.displayName == categoryName }
                 val selectedMonth = monthKey?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
                 val availableMonths = expenses.map { YearMonth.from(it.purchaseDate) }.distinct().sortedDescending()
@@ -128,7 +127,7 @@ internal fun BudgetNavHost(
                     onDismissUndo = { viewModel.dismissUndo() },
                     sort = settings.expenseSort,
                     onSortChange = { sort: ExpenseSort -> scope.launch { viewModel.setExpenseSort(sort) } },
-                    monthlyBudget = { MonthlyBudgetCard(MonthlyBudget(summaries.current.total, settings.monthlyLimit)) },
+                    monthlyBudget = { CurrentBudgetCards(summaries.month, summaries.current, settings) },
                     csvActions = {
                         Column {
                             exportAction()
@@ -139,7 +138,17 @@ internal fun BudgetNavHost(
             }
             composable(BudgetRoutes.STATISTICS) {
                 val summaries by viewModel.monthlyStatistics.collectAsStateWithLifecycle()
-                StatisticsScreen(summaries)
+                val settings by viewModel.settings.collectAsStateWithLifecycle()
+                StatisticsScreen(summaries, settings) { month, category ->
+                    monthKey = month.toString()
+                    categoryName = category.displayName
+                    searchQuery = ""
+                    navController.navigate(BudgetRoutes.EXPENSES) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
             }
             composable(BudgetRoutes.PROFILE) {
                 val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -147,7 +156,8 @@ internal fun BudgetNavHost(
                     settings = settings,
                     onSaveName = viewModel.settingsRepository::setProfileName,
                     onSaveTheme = viewModel.settingsRepository::setTheme,
-                    onSaveLimit = viewModel.settingsRepository::setMonthlyLimit
+                    onSaveLimit = viewModel.settingsRepository::setMonthlyLimit,
+                    onSaveCategoryLimit = viewModel.settingsRepository::setCategoryLimit
                 )
             }
             composable(BudgetRoutes.EXCHANGE_RATES) {
