@@ -84,7 +84,19 @@ private fun ExchangeRatesScreen(
                 }
             }
             is ExchangeRatesState.Success -> {
-                state.rates.forEach { RateCard(it) }
+                ExchangeCurrency.entries.forEach { currency ->
+                    RateCard(
+                        currency = currency,
+                        rate = state.rates.firstOrNull { it.currency == currency },
+                        updated = currency in state.updatedCurrencies
+                    )
+                }
+                if (state.cacheWriteFailed) {
+                    Text(
+                        text = stringResource(R.string.exchange_cache_write_error),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 CurrencyConverter(
                     rates = state.rates,
                     currency = currency,
@@ -98,23 +110,43 @@ private fun ExchangeRatesScreen(
 }
 
 @Composable
-private fun RateCard(rate: ExchangeRate) {
+private fun RateCard(currency: ExchangeCurrency, rate: ExchangeRate?, updated: Boolean) {
+    val status = when {
+        rate == null -> R.string.exchange_quote_unavailable
+        updated -> R.string.exchange_quote_updated
+        else -> R.string.exchange_quote_saved
+    }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = stringResource(
-                    R.string.exchange_rate_value,
-                    rate.currency.name,
-                    formatExchangeAmount(rate.kztPerUnit, fractionDigits = 4)
-                ),
+                text = if (rate == null) {
+                    currency.name
+                } else {
+                    stringResource(
+                        R.string.exchange_rate_value,
+                        currency.name,
+                        formatExchangeAmount(rate.kztPerUnit, fractionDigits = 4)
+                    )
+                },
                 style = MaterialTheme.typography.titleMedium
             )
+            if (rate != null) {
+                Text(
+                    text = stringResource(R.string.exchange_rate_date, rate.date),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             Text(
-                text = stringResource(R.string.exchange_rate_date, rate.date),
-                style = MaterialTheme.typography.bodyMedium
+                text = stringResource(status),
+                color = if (updated) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.tertiary
+                },
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }
