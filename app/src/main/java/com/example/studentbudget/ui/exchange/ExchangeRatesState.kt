@@ -10,6 +10,7 @@ internal sealed interface ExchangeRatesState {
     data class Success(
         val rates: List<ExchangeRate>,
         val updatedCurrencies: Set<ExchangeCurrency> = emptySet(),
-        val cacheWriteFailed: Boolean = false
+        val cacheWriteFailed: Boolean = false,
+        val isRefreshing: Boolean = false
     ) : ExchangeRatesState
 }

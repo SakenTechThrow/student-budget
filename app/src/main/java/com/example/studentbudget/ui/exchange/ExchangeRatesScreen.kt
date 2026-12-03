@@ -42,7 +42,7 @@ internal fun ExchangeRatesRoute(viewModel: ExchangeRatesViewModel) {
 
     ExchangeRatesScreen(
         state = state,
-        onRetry = viewModel::loadRates,
+        onRefresh = viewModel::loadRates,
         currency = currency,
         onCurrencyChange = { currency = it },
         amount = amount,
@@ -53,7 +53,7 @@ internal fun ExchangeRatesRoute(viewModel: ExchangeRatesViewModel) {
 @Composable
 private fun ExchangeRatesScreen(
     state: ExchangeRatesState,
-    onRetry: () -> Unit,
+    onRefresh: () -> Unit,
     currency: ExchangeCurrency,
     onCurrencyChange: (ExchangeCurrency) -> Unit,
     amount: String,
@@ -69,17 +69,15 @@ private fun ExchangeRatesScreen(
             style = MaterialTheme.typography.headlineMedium
         )
         when (state) {
-            ExchangeRatesState.Loading -> Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                Text(stringResource(R.string.exchange_loading))
-            }
-            ExchangeRatesState.Empty -> Text(stringResource(R.string.exchange_empty))
-            ExchangeRatesState.Error -> {
-                Text(stringResource(R.string.exchange_error))
-                Button(onClick = onRetry) {
+            ExchangeRatesState.Loading -> RateProgress(R.string.exchange_loading)
+            ExchangeRatesState.Empty, ExchangeRatesState.Error -> {
+                val message = if (state == ExchangeRatesState.Error) {
+                    R.string.exchange_error
+                } else {
+                    R.string.exchange_empty
+                }
+                Text(stringResource(message))
+                Button(onClick = onRefresh) {
                     Text(stringResource(R.string.exchange_retry))
                 }
             }
@@ -97,6 +95,10 @@ private fun ExchangeRatesScreen(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
+                if (state.isRefreshing) RateProgress(R.string.exchange_refreshing)
+                Button(onClick = onRefresh, enabled = !state.isRefreshing) {
+                    Text(stringResource(R.string.exchange_refresh))
+                }
                 CurrencyConverter(
                     rates = state.rates,
                     currency = currency,
@@ -106,6 +108,17 @@ private fun ExchangeRatesScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun RateProgress(message: Int) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+        Text(stringResource(message))
     }
 }
 

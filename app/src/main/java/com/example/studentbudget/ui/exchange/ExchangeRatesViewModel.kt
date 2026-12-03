@@ -24,10 +24,16 @@ internal class ExchangeRatesViewModel(
         if (request?.isActive == true) return
 
         request = viewModelScope.launch {
-            var savedRates = (mutableState.value as? ExchangeRatesState.Success)?.rates.orEmpty()
-            mutableState.value = ExchangeRatesState.Loading
+            val previous = mutableState.value as? ExchangeRatesState.Success
+            var savedRates = previous?.rates.orEmpty()
+            mutableState.value = previous?.copy(isRefreshing = true) ?: ExchangeRatesState.Loading
             try {
-                if (savedRates.isEmpty()) savedRates = repository.cachedRates()
+                if (previous == null) {
+                    savedRates = repository.cachedRates()
+                    if (savedRates.isNotEmpty()) {
+                        mutableState.value = ExchangeRatesState.Success(savedRates, isRefreshing = true)
+                    }
+                }
                 val refresh = repository.refreshRates(savedRates)
                 mutableState.value = when {
                     refresh.rates.isNotEmpty() -> ExchangeRatesState.Success(
