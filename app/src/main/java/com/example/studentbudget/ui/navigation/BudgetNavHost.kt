@@ -86,7 +86,7 @@ internal fun BudgetNavHost(
                 val visible = visibleExpenses(
                     expenses, selectedCategory, settings.expenseSort, searchQuery, selectedMonth
                 )
-                val summary = categoryTotals(expenses).mapKeys { it.key.displayName }
+                val summary = categoryTotals(expenses, selectedMonth).mapKeys { it.key.displayName }
                 val scope = rememberCoroutineScope()
                 val exportAction = rememberExpenseExportAction(expenseExportViewModel)
                 val importAction = rememberExpenseImportAction(expenseImportViewModel)

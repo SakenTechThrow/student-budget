@@ -7,10 +7,15 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /** Derive category totals and the visible journal rows from the same Room data. */
-internal fun categoryTotals(expenses: List<Expense>): Map<ExpenseCategory, Long> =
-    expenses.groupBy { it.category }.mapValues { (_, entries) ->
-        entries.sumOf { it.amount.toLong() }
+internal fun categoryTotals(
+    expenses: List<Expense>,
+    month: YearMonth? = null
+): Map<ExpenseCategory, Long> = expenses.groupBy { it.category }.mapValues { (_, entries) ->
+    entries.sumOf { expense ->
+        if (month == null || YearMonth.from(expense.purchaseDate) == month) expense.amount.toLong()
+        else 0L
     }
+}
 
 internal fun hasActiveJournalFilters(
     query: String,
