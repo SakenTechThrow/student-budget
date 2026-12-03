@@ -33,3 +33,13 @@ data class ExchangeRate(
         }
     }
 }
+
+internal fun latestExchangeRates(
+    saved: List<ExchangeRate>,
+    received: List<ExchangeRate>
+): List<ExchangeRate> {
+    val byCurrency = (received + saved).groupBy(ExchangeRate::currency)
+    return ExchangeCurrency.entries.mapNotNull { currency ->
+        byCurrency[currency]?.maxByOrNull(ExchangeRate::date)
+    }
+}
