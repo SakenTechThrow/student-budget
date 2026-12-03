@@ -27,7 +27,7 @@ internal fun MonthlyBudgetCard(budget: MonthlyBudget, title: String = "Monthly b
             } else {
                 Text("Limit: ${formatTenge(limit)}")
                 LinearProgressIndicator({ budget.progress }, modifier = Modifier.fillMaxWidth())
-                if (balance >= 0) Text("Remaining: ${formatTenge(balance)}")
+                Text("Remaining: ${formatTenge(balance.coerceAtLeast(0L))}")
                 val warning = when (budget.status) {
                     BudgetStatus.NEAR_LIMIT -> "At least 80% of this monthly limit used."
                     BudgetStatus.REACHED -> "Monthly limit reached."
