@@ -8,18 +8,16 @@ import kotlinx.coroutines.coroutineScope
 import retrofit2.HttpException
 
 internal class ExchangeRatesRepository(
+    private val cache: ExchangeRateCache,
     private val fetchRates: suspend (String) -> List<FrankfurterRate>
 ) {
-    suspend fun loadRates(): List<ExchangeRate> {
-        val results = fetchQuotes()
-        if (results.all { it.isFailure }) results.first().getOrThrow()
-        return results.mapNotNull { it.getOrNull() }
+    suspend fun cachedRates(): List<ExchangeRate> = try {
+        cache.read()
+    } catch (_: IOException) {
+        emptyList()
     }
 
-    suspend fun refreshRates(
-        cache: ExchangeRateCache,
-        savedRates: List<ExchangeRate>
-    ): ExchangeRateRefresh {
+    suspend fun refreshRates(savedRates: List<ExchangeRate>): ExchangeRateRefresh {
         val results = fetchQuotes()
         val received = results.mapNotNull { it.getOrNull() }
         var cacheWriteFailed = false

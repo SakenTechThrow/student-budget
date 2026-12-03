@@ -23,15 +23,15 @@ class ExchangeRateCacheTest {
 
     @Test
     fun readsBothRatesAndDatesAfterReopeningTheStore() = runBlocking {
-        withCache { it.save(listOf(usd, eur)) }
+        withExchangeRateCache(directory.root) { it.save(listOf(usd, eur)) }
 
-        assertEquals(listOf(usd, eur), withCache { it.read() })
+        assertEquals(listOf(usd, eur), withExchangeRateCache(directory.root) { it.read() })
     }
 
     @Test
     fun updatesOnlyTheReceivedCurrencyAndPreservesTheNewestDate() = runBlocking {
         val updatedUsd = usd.copy(kztPerUnit = BigDecimal("505"), date = "2026-11-26")
-        withCache { cache ->
+        withExchangeRateCache(directory.root) { cache ->
             cache.save(listOf(usd, eur))
             assertEquals(listOf(updatedUsd, eur), cache.save(listOf(updatedUsd)))
             assertEquals(listOf(updatedUsd, eur), cache.save(listOf(usd)))
@@ -41,16 +41,17 @@ class ExchangeRateCacheTest {
     @Test
     fun combinesAUsdOnlyResponseWithSavedEur() = runBlocking {
         val updatedUsd = usd.copy(kztPerUnit = BigDecimal("509"), date = "2026-11-26")
-        val repository = ExchangeRatesRepository { base ->
+        val fetchRates: suspend (String) -> List<FrankfurterRate> = { base ->
             if (base == "USD") {
                 listOf(FrankfurterRate("USD", "KZT", updatedUsd.kztPerUnit, updatedUsd.date))
             } else {
                 emptyList()
             }
         }
-        withCache { cache ->
+        withExchangeRateCache(directory.root) { cache ->
             cache.save(listOf(usd, eur))
-            val refresh = repository.refreshRates(cache, cache.read())
+            val repository = ExchangeRatesRepository(cache, fetchRates)
+            val refresh = repository.refreshRates(cache.read())
 
             assertEquals(listOf(updatedUsd, eur), refresh.rates)
             assertEquals(setOf(ExchangeCurrency.USD), refresh.updatedCurrencies)
@@ -59,17 +60,20 @@ class ExchangeRateCacheTest {
             assertFalse(refresh.cacheWriteFailed)
         }
     }
+}
 
-    private suspend fun <T> withCache(block: suspend (ExchangeRateCache) -> T): T {
-        val job = SupervisorJob()
-        val store = PreferenceDataStoreFactory.create(
-            scope = CoroutineScope(Dispatchers.IO + job),
-            produceFile = { File(directory.root, "exchange_rates.preferences_pb") }
-        )
-        return try {
-            block(ExchangeRateCache(store))
-        } finally {
-            job.cancelAndJoin()
-        }
+internal suspend fun <T> withExchangeRateCache(
+    directory: File,
+    block: suspend (ExchangeRateCache) -> T
+): T {
+    val job = SupervisorJob()
+    val store = PreferenceDataStoreFactory.create(
+        scope = CoroutineScope(Dispatchers.IO + job),
+        produceFile = { File(directory, "exchange_rates.preferences_pb") }
+    )
+    return try {
+        block(ExchangeRateCache(store))
+    } finally {
+        job.cancelAndJoin()
     }
 }

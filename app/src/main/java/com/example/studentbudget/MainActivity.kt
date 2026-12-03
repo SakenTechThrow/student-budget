@@ -36,7 +36,8 @@ class MainActivity : ComponentActivity() {
         }
         val viewModel = ViewModelProvider(this, factory)[BudgetViewModel::class.java]
         val exchangeRatesViewModel by lazy {
-            ViewModelProvider(this, ExchangeRatesViewModel.factory)[ExchangeRatesViewModel::class.java]
+            val ratesFactory = ExchangeRatesViewModel.factory(applicationContext)
+            ViewModelProvider(this, ratesFactory)[ExchangeRatesViewModel::class.java]
         }
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
