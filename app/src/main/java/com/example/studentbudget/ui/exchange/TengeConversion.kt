@@ -42,7 +42,12 @@ internal fun convertAmount(
     return ConversionResult.Value(converted)
 }
 
-internal fun formatExchangeAmount(amount: BigDecimal, fractionDigits: Int): String =
+internal fun formatExchangeAmount(
+    amount: BigDecimal,
+    fractionDigits: Int,
+    fixedDecimals: Boolean = false
+): String =
     NumberFormat.getNumberInstance().apply {
         maximumFractionDigits = fractionDigits
+        if (fixedDecimals) minimumFractionDigits = fractionDigits
     }.format(amount)

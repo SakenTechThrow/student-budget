@@ -14,5 +14,6 @@
     <string name="exchange_cache_write_error">Could not save the rates for offline use.</string>
     <string name="exchange_converter">Currency converter</string>
     <string name="exchange_amount">Amount in %1$s</string>
-    <string name="exchange_result">%1$s ₸</string>
+    <string name="exchange_direction" translatable="false">%1$s → %2$s</string>
+    <string name="exchange_result" translatable="false">%1$s %2$s</string>
 </resources>

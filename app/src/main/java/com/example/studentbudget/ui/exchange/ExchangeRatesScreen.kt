@@ -35,6 +35,7 @@ import com.example.studentbudget.data.exchange.ExchangeRate
 internal fun ExchangeRatesRoute(viewModel: ExchangeRatesViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var currency by rememberSaveable { mutableStateOf(ExchangeCurrency.USD) }
+    var direction by rememberSaveable { mutableStateOf(ConversionDirection.TO_KZT) }
     var amount by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(viewModel) {
         viewModel.loadRates()
@@ -45,6 +46,8 @@ internal fun ExchangeRatesRoute(viewModel: ExchangeRatesViewModel) {
         onRefresh = viewModel::loadRates,
         currency = currency,
         onCurrencyChange = { currency = it },
+        direction = direction,
+        onDirectionChange = { direction = it },
         amount = amount,
         onAmountChange = { amount = it }
     )
@@ -56,6 +59,8 @@ private fun ExchangeRatesScreen(
     onRefresh: () -> Unit,
     currency: ExchangeCurrency,
     onCurrencyChange: (ExchangeCurrency) -> Unit,
+    direction: ConversionDirection,
+    onDirectionChange: (ConversionDirection) -> Unit,
     amount: String,
     onAmountChange: (String) -> Unit
 ) {
@@ -103,6 +108,8 @@ private fun ExchangeRatesScreen(
                     rates = state.rates,
                     currency = currency,
                     onCurrencyChange = onCurrencyChange,
+                    direction = direction,
+                    onDirectionChange = onDirectionChange,
                     amount = amount,
                     onAmountChange = onAmountChange
                 )

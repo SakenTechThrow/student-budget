@@ -27,11 +27,17 @@ internal fun CurrencyConverter(
     rates: List<ExchangeRate>,
     currency: ExchangeCurrency,
     onCurrencyChange: (ExchangeCurrency) -> Unit,
+    direction: ConversionDirection,
+    onDirectionChange: (ConversionDirection) -> Unit,
     amount: String,
     onAmountChange: (String) -> Unit
 ) {
     val selectedRate = rates.firstOrNull { it.currency == currency } ?: rates.first()
-    val converted = convertAmount(amount, selectedRate.kztPerUnit, ConversionDirection.TO_KZT)
+    val currencyCode = selectedRate.currency.name
+    val toTenge = direction == ConversionDirection.TO_KZT
+    val inputCurrency = if (toTenge) currencyCode else "KZT"
+    val outputCurrency = if (toTenge) "₸" else currencyCode
+    val converted = convertAmount(amount, selectedRate.kztPerUnit, direction)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -48,10 +54,22 @@ internal fun CurrencyConverter(
                 )
             }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = toTenge,
+                onClick = { onDirectionChange(ConversionDirection.TO_KZT) },
+                label = { Text(stringResource(R.string.exchange_direction, currencyCode, "KZT")) }
+            )
+            FilterChip(
+                selected = !toTenge,
+                onClick = { onDirectionChange(ConversionDirection.FROM_KZT) },
+                label = { Text(stringResource(R.string.exchange_direction, "KZT", currencyCode)) }
+            )
+        }
         OutlinedTextField(
             value = amount,
             onValueChange = onAmountChange,
-            label = { Text(stringResource(R.string.exchange_amount, selectedRate.currency.name)) },
+            label = { Text(stringResource(R.string.exchange_amount, inputCurrency)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth()
@@ -60,7 +78,8 @@ internal fun CurrencyConverter(
             Text(
                 text = stringResource(
                     R.string.exchange_result,
-                    formatExchangeAmount(converted.amount, fractionDigits = 2)
+                    formatExchangeAmount(converted.amount, fractionDigits = 2, fixedDecimals = true),
+                    outputCurrency
                 ),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.headlineSmall
