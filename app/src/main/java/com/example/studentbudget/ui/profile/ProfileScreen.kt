@@ -104,7 +104,7 @@ internal fun ProfileScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Category limits", modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                Text("Each limit applies every month, independently of the overall budget. Clear a field and save to remove its limit.")
+                Text("Each limit applies every month, independently of the overall budget. Use Remove limit to turn off a category budget.")
             }
         }
         items(ExpenseCategory.entries, key = { it.name }) { category ->

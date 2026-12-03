@@ -2,11 +2,13 @@ package com.example.studentbudget.ui.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,19 @@ internal fun MonthlyLimitEditor(
     val scope = rememberCoroutineScope()
     val amount = draft.toMonthlyLimit()
     val invalid = draft.isNotBlank() && amount == null
+    fun submit(value: Long?) {
+        saving = true
+        saveError = false
+        scope.launch {
+            try {
+                onSave(value)
+            } catch (_: IOException) {
+                saveError = true
+            } finally {
+                saving = false
+            }
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = draft,
@@ -53,20 +68,16 @@ internal fun MonthlyLimitEditor(
             isError = invalid || saveError,
             enabled = !saving
         )
-        Button(
-            enabled = !saving && !invalid && amount != limit,
-            onClick = {
-                scope.launch {
-                    saving = true
-                    try {
-                        onSave(amount)
-                    } catch (_: IOException) {
-                        saveError = true
-                    } finally {
-                        saving = false
-                    }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                enabled = !saving && !invalid && amount != limit,
+                onClick = { submit(amount) }
+            ) { Text("Save limit") }
+            if (limit != null) {
+                TextButton(enabled = !saving, onClick = { submit(null) }) {
+                    Text("Remove limit")
                 }
             }
-        ) { Text("Save limit") }
+        }
     }
 }
