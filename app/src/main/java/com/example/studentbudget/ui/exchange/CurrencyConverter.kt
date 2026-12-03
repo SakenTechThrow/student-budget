@@ -38,6 +38,13 @@ internal fun CurrencyConverter(
     val inputCurrency = if (toTenge) currencyCode else "KZT"
     val outputCurrency = if (toTenge) "₸" else currencyCode
     val converted = convertAmount(amount, selectedRate.kztPerUnit, direction)
+    val feedback = when (converted) {
+        ConversionResult.InvalidAmount -> stringResource(R.string.exchange_invalid_amount)
+        ConversionResult.UnavailableRate -> stringResource(
+            R.string.exchange_selected_rate_unavailable, currencyCode
+        )
+        else -> null
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -71,6 +78,17 @@ internal fun CurrencyConverter(
             onValueChange = onAmountChange,
             label = { Text(stringResource(R.string.exchange_amount, inputCurrency)) },
             singleLine = true,
+            isError = converted == ConversionResult.InvalidAmount,
+            supportingText = if (feedback != null) {
+                {
+                    Text(
+                        text = feedback,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            } else {
+                null
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth()
         )

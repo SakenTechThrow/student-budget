@@ -4,7 +4,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 
-private val decimalAmount = Regex("[0-9]+([.,][0-9]+)?")
+private val decimalAmount = Regex("[0-9]+([.,][0-9]*)?|[.,][0-9]+")
 private const val RESULT_DECIMAL_PLACES = 2
 
 internal enum class ConversionDirection {

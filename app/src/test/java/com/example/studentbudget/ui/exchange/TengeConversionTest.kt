@@ -24,6 +24,9 @@ class TengeConversionTest {
     fun acceptsDotAndCommaDecimals() {
         assertEquals(value("625.00"), convertAmount(" 1.25 ", usd, ConversionDirection.TO_KZT))
         assertEquals(value("625.00"), convertAmount("1,25", usd, ConversionDirection.TO_KZT))
+        assertEquals(value("250.00"), convertAmount(".5", usd, ConversionDirection.TO_KZT))
+        assertEquals(value("250.00"), convertAmount(",5", usd, ConversionDirection.TO_KZT))
+        assertEquals(value("500.00"), convertAmount("1.", usd, ConversionDirection.TO_KZT))
     }
 
     @Test
