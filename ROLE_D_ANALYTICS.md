@@ -32,6 +32,6 @@
 
 ## Результат проверки 3 декабря 2026
 
-`testDebugUnitTest`, `assembleDebug`, `lintDebug` — BUILD SUCCESSFUL. Всего 43 теста, 0 ошибок, 0 пропусков; Lint: 0 errors, 16 warnings (обновления зависимостей, существующий plural и иконка приложения). Шесть PNG проверены визуально и включены в README.
+`testDebugUnitTest`, `assembleDebug`, `lintDebug` — BUILD SUCCESSFUL. Всего 43 теста, 0 ошибок, 0 пропусков; Lint: 0 errors, 17 warnings (обновления зависимостей, существующий plural и иконка приложения). Шесть PNG проверены визуально и включены в README.
 
 Ручной запуск на устройстве здесь не заявляется: установленный Android Emulator 37.2.12 завершался с SIGILL до загрузки Android. Навигация и Compose-снимки проверены Robolectric Native Graphics на API 35. Перед общей сдачей повторить живой сценарий на устройстве после интеграции A/C.
